@@ -1,0 +1,2735 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#58CC02" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="ScripturaQuest" />
+  <title>ScripturaQuest — Kat Biblik Entèaktif (Jenèz → Revelasyon)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'Nunito', 'sans-serif'],
+            sans: ['Nunito', 'sans-serif']
+          },
+          colors: {
+            duo: {
+              green: '#58CC02',
+              greenDark: '#46A302',
+              blue: '#1CB0F6',
+              blueDark: '#1899D6',
+              gold: '#FFC800',
+              goldDark: '#E5A800',
+              red: '#FF4B4B',
+              redDark: '#EA2B2B',
+              purple: '#CE82FF',
+              purpleDark: '#A55EEA',
+              bg: '#F4F7F5',
+              ink: '#2E3440'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #F4F7F5;
+      color: #2E3440;
+      font-family: 'Nunito', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-bubbly {
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+    }
+
+    /* 3D Duolingo Tactile Button */
+    .btn-duo {
+      border-bottom-width: 4px;
+      transition: transform 0.08s ease, border-bottom-width 0.08s ease, filter 0.15s ease;
+      user-select: none;
+    }
+    .btn-duo:hover:not(:disabled) {
+      filter: brightness(1.04);
+    }
+    .btn-duo:active:not(:disabled) {
+      transform: translateY(3px);
+      border-bottom-width: 1px;
+    }
+    .btn-duo:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Duolingo Character Animations */
+    @keyframes duoIdleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .char-idle {
+      animation: duoIdleFloat 3.1s ease-in-out infinite;
+    }
+
+    @keyframes duoBlink {
+      0%, 90%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.08); }
+    }
+    .duo-eye {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: duoBlink 4s infinite;
+    }
+
+    @keyframes duoHappyJump {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      25% { transform: translateY(-16px) scale(1.07, 0.94); }
+      50% { transform: translateY(0) scale(0.95, 1.05); }
+      75% { transform: translateY(-7px) scale(1.03, 0.98); }
+    }
+    .char-happy {
+      animation: duoHappyJump 0.68s cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
+    }
+
+    @keyframes duoSadWobble {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      25% { transform: rotate(-6deg) translateY(2px); }
+      75% { transform: rotate(6deg) translateY(2px); }
+    }
+    .char-sad {
+      animation: duoSadWobble 0.85s ease-in-out infinite;
+    }
+
+    @keyframes bubblePop {
+      0% { transform: scale(0.9) translateY(4px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .speech-pop {
+      animation: bubblePop 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: gentleShake 0.35s ease-in-out;
+    }
+
+    @keyframes pulseBeacon {
+      0% { transform: scale(0.95); opacity: 0.85; }
+      70% { transform: scale(1.45); opacity: 0; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    .beacon-ring {
+      animation: pulseBeacon 1.8s infinite;
+    }
+
+    @keyframes confettiDrop {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(240px) rotate(520deg); opacity: 0; }
+    }
+    .confetti-bit {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      animation: confettiDrop 2.1s ease-out forwards;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== TOP HUD ==================== -->
+  <header id="top-hud" class="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b-2 border-slate-200 px-3 sm:px-6 py-2.5">
+    <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+      <button type="button" onclick="app.goHome()" class="flex items-center gap-2 text-left group cursor-pointer">
+        <div id="hud-mini-lion" class="w-10 h-10 rounded-2xl bg-amber-100 border-2 border-amber-300 p-0.5 flex items-center justify-center group-hover:scale-105 transition"></div>
+        <div>
+          <span class="font-bubbly font-bold text-lg sm:text-xl tracking-tight text-slate-800 block leading-none">
+            Scriptura<span class="text-duo-green">Quest</span>
+          </span>
+          <span id="hud-tagline" class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Kat Biblik • Jenèz → Revelasyon</span>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Streak -->
+        <div class="flex items-center gap-1 bg-orange-50 border-2 border-orange-200 px-2.5 py-1 rounded-xl" title="Seri jou">
+          <i class="fa-solid fa-fire text-orange-500 text-sm"></i>
+          <span id="stat-streak" class="font-black text-xs sm:text-sm text-orange-600">0</span>
+        </div>
+
+        <!-- XP -->
+        <div class="flex items-center gap-1 bg-sky-50 border-2 border-sky-200 px-2.5 py-1 rounded-xl" title="Pwen XP">
+          <i class="fa-solid fa-gem text-duo-blue text-sm"></i>
+          <span id="stat-xp" class="font-black text-xs sm:text-sm text-sky-600">0</span>
+        </div>
+
+        <!-- Hearts -->
+        <button type="button" onclick="app.openRefillHeartsModal()" class="flex items-center gap-1 bg-rose-50 border-2 border-rose-200 px-2.5 py-1 rounded-xl hover:bg-rose-100 transition cursor-pointer" title="Kè">
+          <i class="fa-solid fa-heart text-duo-red text-sm"></i>
+          <span id="stat-hearts" class="font-black text-xs sm:text-sm text-rose-600">5</span>
+        </button>
+
+        <!-- Language Switch HT / FR -->
+        <button type="button" id="btn-lang" onclick="app.toggleLanguage()" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-200 font-black text-xs text-slate-700 transition cursor-pointer">
+          🇭🇹 HT
+        </button>
+
+        <!-- Sound Toggle -->
+        <button type="button" id="btn-sound" onclick="app.toggleSound()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-200 flex items-center justify-center text-slate-600 transition cursor-pointer">
+          <i class="fa-solid fa-volume-high text-xs sm:text-sm"></i>
+        </button>
+
+        <!-- Top-Right Player Initial Badge & Login Trigger -->
+        <button type="button" id="btn-player-badge" onclick="app.openPlayerMenu()" title="Kont jwè a" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-duo-blue border-2 border-duo-blueDark text-white font-bubbly font-bold text-xs sm:text-sm flex items-center justify-center shadow-2xs hover:scale-105 transition cursor-pointer shrink-0">
+          <span id="player-initials-text">?</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== PLAYER LOGIN / PROFILE MODAL ==================== -->
+  <div id="player-login-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 border-2 border-slate-200 shadow-xl space-y-4 speech-pop">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800" id="login-modal-badge">
+          Koneksyon Jwè
+        </span>
+        <button type="button" id="btn-close-login" onclick="app.closePlayerModal()" class="hidden w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3.5">
+        <div id="login-mascot-preview" class="w-18 h-18 rounded-2xl bg-amber-100 border-2 border-amber-300 p-1.5 shrink-0 char-idle"></div>
+        <div>
+          <h3 id="login-modal-title" class="font-bubbly font-bold text-xl text-slate-800">Konekte sou ScripturaQuest</h3>
+          <p id="login-modal-sub" class="text-xs font-bold text-slate-500 mt-0.5">
+            Mete non w pou inisyal ou parèt anlè adwat epi pou pèsonaj yo pale dirèkteman avè w.
+          </p>
+        </div>
+      </div>
+
+      <form id="player-login-form" onsubmit="app.handlePlayerLoginSubmit(event)" class="space-y-3 text-left">
+        <div>
+          <label for="input-player-name" class="block text-xs font-black uppercase text-slate-600 mb-1" id="label-player-name">
+            Non Jwè a *
+          </label>
+          <input id="input-player-name" type="text" required maxlength="40" placeholder="Ex: Jean Baptiste"
+            class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-duo-blue focus:outline-none font-extrabold text-sm text-slate-800" />
+        </div>
+
+        <div>
+          <label for="input-player-email" class="block text-xs font-black uppercase text-slate-600 mb-1" id="label-player-email">
+            Imèl (opsyonèl)
+          </label>
+          <input id="input-player-email" type="email" maxlength="80" placeholder="non@egzanp.com"
+            class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-duo-blue focus:outline-none font-bold text-sm text-slate-800" />
+        </div>
+
+        <div class="pt-1 flex items-center gap-2.5">
+          <button type="button" id="btn-switch-profile" onclick="app.switchToNewPlayer()" class="hidden py-3 px-3.5 rounded-2xl bg-slate-100 border-2 border-slate-300 border-b-4 text-slate-700 font-black text-xs uppercase btn-duo cursor-pointer">
+            Chanje Jwè
+          </button>
+          <button type="submit" id="btn-submit-login" class="flex-1 py-3 px-5 rounded-2xl bg-duo-green border-duo-greenDark text-white font-black text-xs sm:text-sm uppercase tracking-wider btn-duo cursor-pointer">
+            Antre nan Jwèt la →
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-5 pb-28">
+
+    <!-- VIEW 1: MAP HOME -->
+    <div id="view-home" class="space-y-6">
+
+      <!-- Navigation Tabs -->
+      <div class="flex items-center justify-center gap-1.5 bg-slate-200/80 p-1.5 rounded-2xl max-w-2xl mx-auto">
+        <button type="button" id="nav-map" onclick="app.switchTab('map')" class="flex-1 py-2 px-3 rounded-xl font-black text-xs sm:text-sm bg-white text-duo-greenDark shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-map-location-dot"></i> <span data-i18n="tabMap">Kat Nivo yo</span>
+        </button>
+        <button type="button" id="nav-multiplayer" onclick="app.switchTab('multiplayer')" class="flex-1 py-2 px-3 rounded-xl font-black text-xs sm:text-sm text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-tower-broadcast"></i> <span data-i18n="tabOnline">Jwe An Liy</span>
+        </button>
+        <button type="button" id="nav-subjects" onclick="app.switchTab('subjects')" class="flex-1 py-2 px-3 rounded-xl font-black text-xs sm:text-sm text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-graduation-cap"></i> <span data-i18n="tabSubjects">6 Matyè</span>
+        </button>
+        <button type="button" id="nav-characters" onclick="app.switchTab('characters')" class="flex-1 py-2 px-3 rounded-xl font-black text-xs sm:text-sm text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-face-smile-beam"></i> <span data-i18n="tabChars">Personaj</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: INTERACTIVE BIBLE WORLD MAP & LEVEL NODES -->
+      <section id="section-map" class="space-y-6">
+
+        <!-- Mascot & Auto-Advance Status Bar -->
+        <div class="bg-white border-2 border-slate-200 rounded-3xl p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row items-center gap-4">
+          <button type="button" onclick="app.pokeHeroMascot()" class="relative w-22 h-22 sm:w-26 sm:h-26 shrink-0 rounded-3xl bg-gradient-to-br from-amber-100 via-yellow-50 to-orange-100 border-2 border-amber-300 p-1.5 flex items-center justify-center char-idle cursor-pointer hover:scale-105 transition group">
+            <div id="hero-lion-slot" class="w-full h-full"></div>
+            <span class="absolute -bottom-2 bg-amber-500 text-white text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full shadow-xs">
+              Leyo
+            </span>
+          </button>
+
+          <div class="flex-1 w-full text-center sm:text-left">
+            <div class="flex items-center justify-center sm:justify-between gap-2 flex-wrap">
+              <span id="hero-badge" class="text-[11px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full">
+                Depi a 0 • 0 XP
+              </span>
+
+              <div class="flex items-center gap-2">
+                <!-- Toggle Auto-Advance on Right Answer -->
+                <button type="button" id="btn-auto-toggle" onclick="app.toggleAutoAdvance()" class="text-[11px] font-black px-2.5 py-1 rounded-full border transition cursor-pointer bg-emerald-50 border-emerald-300 text-emerald-800">
+                  <i class="fa-solid fa-bolt mr-1"></i><span id="auto-toggle-label">Oto-avans: WI</span>
+                </button>
+
+                <button type="button" onclick="app.confirmResetZero()" class="text-[11px] font-extrabold text-slate-400 hover:text-duo-red underline cursor-pointer">
+                  <i class="fa-solid fa-rotate-left mr-1"></i><span data-i18n="resetBtn">Mete a 0</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="hero-speech-box" class="mt-2.5 bg-amber-50/90 border-2 border-amber-200 rounded-2xl px-4 py-2.5 text-slate-800 speech-pop">
+              <p id="hero-speech-text" class="text-xs sm:text-sm font-extrabold leading-relaxed">
+                « Bonjou ! Chak nivo sou kat la gen pwòp tèren pa l. Lè w bay bon repons, sistèm nan ap mete nivo a ajou epi avanse otomatikman ! »
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Master Interactive Route Map (Genesis -> Revelation Overview) -->
+        <div class="bg-gradient-to-br from-sky-50 via-emerald-50/70 to-amber-50 border-2 border-emerald-200/90 rounded-3xl p-4 sm:p-5 shadow-2xs">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+            <div>
+              <h2 class="font-bubbly font-bold text-base sm:text-lg text-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-compass text-emerald-600"></i>
+                <span data-i18n="worldMapTitle">Kat Wout Jenèz → Revelasyon</span>
+              </h2>
+              <p id="world-map-subtitle" class="text-xs font-bold text-slate-500">
+                Klike sou nenpòt pwen sou kat la pou wè oswa lanse nivo a.
+              </p>
+            </div>
+            <span id="map-progress-pill" class="text-xs font-black px-3 py-1 rounded-full bg-white border border-emerald-200 text-emerald-800">
+              Nivo Aktif: 1 / 7
+            </span>
+          </div>
+
+          <!-- Interactive SVG Route Map with Clickable Level Pins -->
+          <div id="master-route-map" class="w-full overflow-hidden rounded-2xl border-2 border-emerald-200/80 bg-sky-100/60 p-2">
+            <!-- SVG & interactive pins rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Disciplines Legend Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+          <span class="text-xs font-black uppercase text-slate-400 shrink-0" data-i18n="disciplinesLabel">Matyè :</span>
+          <span class="shrink-0 text-xs font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200"><i class="fa-solid fa-landmark mr-1"></i>Istwa</span>
+          <span class="shrink-0 text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-earth-americas mr-1"></i>Jewografi</span>
+          <span class="shrink-0 text-xs font-extrabold px-3 py-1 rounded-full bg-sky-100 text-sky-800 border border-sky-200"><i class="fa-solid fa-calculator mr-1"></i>Matematik</span>
+          <span class="shrink-0 text-xs font-extrabold px-3 py-1 rounded-full bg-purple-100 text-purple-800 border border-purple-200"><i class="fa-solid fa-users mr-1"></i>Syans Sosyal</span>
+          <span class="shrink-0 text-xs font-extrabold px-3 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200"><i class="fa-solid fa-spell-check mr-1"></i>Gramè & Vokabilè</span>
+          <span class="shrink-0 text-xs font-extrabold px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200"><i class="fa-solid fa-lightbulb mr-1"></i>Kilti Jeneral</span>
+        </div>
+
+        <!-- Individual Mini-Map Level Cards Along the Path -->
+        <div id="levels-map-list" class="space-y-4">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </section>
+
+      <!-- TAB 1B: ONLINE MULTIPLAYER ARENA & ROOM LOBBY -->
+      <section id="section-multiplayer" class="hidden space-y-5">
+        <div class="bg-white border-2 border-slate-200 rounded-3xl p-4 sm:p-6 shadow-2xs space-y-5">
+          <div class="flex items-center justify-between flex-wrap gap-3 border-b-2 border-slate-100 pb-4">
+            <div class="flex items-center gap-3">
+              <div id="mp-coach-avatar" class="w-16 h-16 rounded-2xl bg-sky-100 border-2 border-sky-300 p-1 char-idle shrink-0"></div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 class="font-bubbly text-xl sm:text-2xl font-bold text-slate-800" data-i18n="mpTitle">Aren Multijouè An Liy</h2>
+                  <span id="mp-live-pill" class="inline-flex items-center gap-1.5 text-[11px] font-black uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                    <span class="w-2 h-2 rounded-full bg-duo-green animate-pulse"></span>
+                    <span data-i18n="mpOnlineBadge">An Liy</span>
+                  </span>
+                </div>
+                <p id="mp-subtitle" class="text-xs sm:text-sm font-bold text-slate-500 mt-0.5"></p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-black text-slate-500 uppercase" data-i18n="mpRoomLabel">Chanm :</span>
+              <span id="mp-active-room-code" class="font-mono font-black text-sm px-3 py-1 rounded-xl bg-sky-50 border-2 border-sky-200 text-sky-800">EDEN-7</span>
+            </div>
+          </div>
+
+          <!-- Room Controls: Create / Join / Quick Match -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="bg-sky-50/70 border-2 border-sky-200 rounded-2xl p-3.5 space-y-2">
+              <span class="text-[11px] font-black uppercase text-sky-800 block" data-i18n="mpCreateRoom">Kreye Nouvo Chanm</span>
+              <div class="flex gap-2">
+                <button type="button" onclick="app.createMultiplayerRoom()" class="flex-1 py-2.5 px-3 rounded-xl bg-duo-blue border-duo-blueDark text-white font-black text-xs uppercase btn-duo cursor-pointer">
+                  <i class="fa-solid fa-plus mr-1"></i> <span data-i18n="mpGenCode">Nouvo Kòd</span>
+                </button>
+                <button type="button" onclick="app.copyRoomCode()" class="py-2.5 px-3 rounded-xl bg-white border-2 border-sky-200 text-sky-800 font-black text-xs hover:bg-sky-100 transition cursor-pointer" title="Kopye kòd chanm nan">
+                  <i class="fa-solid fa-copy"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5 space-y-2">
+              <label for="mp-join-input" class="text-[11px] font-black uppercase text-slate-600 block" data-i18n="mpJoinRoom">Rantre ak Kòd Chanm</label>
+              <div class="flex gap-2">
+                <input id="mp-join-input" type="text" maxlength="12" value="EDEN-7"
+                  class="flex-1 min-w-0 px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-duo-blue focus:outline-none font-mono font-black text-xs uppercase text-slate-800 bg-white" />
+                <button type="button" onclick="app.joinMultiplayerRoom()" class="py-2 px-3.5 rounded-xl bg-slate-800 border-b-4 border-slate-950 text-white font-black text-xs uppercase btn-duo cursor-pointer shrink-0">
+                  <span data-i18n="mpJoinBtn">Antre</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl p-3.5 space-y-2">
+              <span class="text-[11px] font-black uppercase text-emerald-800 block" data-i18n="mpLaunchMatch">Defi Dirèk (Jenèz → Rev.)</span>
+              <button type="button" onclick="app.startMultiplayerMatch()" class="w-full py-2.5 px-4 rounded-xl bg-duo-green border-duo-greenDark text-white font-black text-xs uppercase btn-duo cursor-pointer">
+                <i class="fa-solid fa-bolt mr-1"></i> <span data-i18n="mpStartMatchBtn">Kòmanse Match la</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Players & Live Scoreboard -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bubbly font-bold text-base text-slate-800 flex items-center gap-2">
+                  <i class="fa-solid fa-users text-duo-blue"></i> <span data-i18n="mpPlayersTitle">Jwè nan Chanm nan</span>
+                </h3>
+                <button type="button" onclick="app.inviteBotOpponent()" class="text-xs font-black text-duo-blue hover:underline cursor-pointer">
+                  <i class="fa-solid fa-user-plus mr-1"></i><span data-i18n="mpAddChallenger">Ajoute Rival</span>
+                </button>
+              </div>
+              <div id="mp-players-list" class="space-y-2"></div>
+            </div>
+
+            <!-- Quick Live Room Chat / Reactions -->
+            <div class="lg:col-span-5 bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5 flex flex-col justify-between gap-3">
+              <div>
+                <h3 class="font-bubbly font-bold text-sm text-slate-800 flex items-center gap-2 mb-2">
+                  <i class="fa-solid fa-comments text-duo-purple"></i> <span data-i18n="mpChatTitle">Mesaj Chanm nan</span>
+                </h3>
+                <div id="mp-chat-feed" class="space-y-2 max-h-44 overflow-y-auto pr-1 text-xs"></div>
+              </div>
+
+              <form onsubmit="app.sendMultiplayerChat(event)" class="flex gap-1.5 pt-2 border-t border-slate-200">
+                <input id="mp-chat-input" type="text" maxlength="120" placeholder="Ekri yon mesaj..."
+                  class="flex-1 min-w-0 px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-duo-blue focus:outline-none text-xs font-bold bg-white" />
+                <button type="submit" class="px-3 py-2 rounded-xl bg-duo-purple border-duo-purpleDark text-white font-black text-xs btn-duo cursor-pointer">
+                  <i class="fa-solid fa-paper-plane"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: 6 SUBJECTS -->
+      <section id="section-subjects" class="hidden space-y-5">
+        <div class="bg-white border-2 border-slate-200 rounded-3xl p-5 sm:p-6 shadow-2xs">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h2 class="font-bubbly text-2xl font-bold text-slate-800" data-i18n="subjTitle">Pwogrè pa Matyè</h2>
+              <p class="text-sm text-slate-500 font-bold mt-0.5" data-i18n="subjSub">
+                Chak bon repons mete matyè a ak kat la ajou otomatikman.
+              </p>
+            </div>
+            <button type="button" onclick="app.confirmResetZero()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 text-rose-700 font-black text-xs cursor-pointer">
+              <i class="fa-solid fa-rotate-left mr-1"></i> <span data-i18n="resetBtn">Mete a 0</span>
+            </button>
+          </div>
+          <div id="subjects-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DUOLINGO CHARACTERS -->
+      <section id="section-characters" class="hidden space-y-5">
+        <div class="bg-white border-2 border-slate-200 rounded-3xl p-5 sm:p-6 shadow-2xs">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h2 class="font-bubbly text-2xl font-bold text-slate-800" data-i18n="charsTitle">Ti Personaj ScripturaQuest yo</h2>
+              <p class="text-sm text-slate-500 font-bold mt-0.5" data-i18n="charsSub">
+                Klike sou yon personaj pou w wè l sote epi pataje yon enfòmasyon.
+              </p>
+            </div>
+            <span class="text-xs font-black uppercase bg-duo-green/15 text-duo-greenDark px-3 py-1 rounded-full">6 Gid Anime</span>
+          </div>
+          <div id="characters-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW 2: ACTIVE LEVEL / MAP STAGE -->
+    <div id="view-lesson" class="hidden max-w-2xl mx-auto">
+      <!-- Top Progress & Mini-Map Stepper -->
+      <div class="flex items-center gap-3 mb-3">
+        <button type="button" onclick="app.confirmQuitLesson()" class="w-10 h-10 rounded-xl hover:bg-slate-200/70 flex items-center justify-center text-slate-500 transition cursor-pointer">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+        <div class="flex-1 h-4 bg-slate-200 rounded-full overflow-hidden p-0.5">
+          <div id="lesson-progress-fill" class="h-full bg-duo-green rounded-full transition-all duration-300" style="width: 15%"></div>
+        </div>
+        <div class="flex items-center gap-1 text-duo-red font-black text-sm">
+          <i class="fa-solid fa-heart"></i>
+          <span id="lesson-hearts-count">5</span>
+        </div>
+      </div>
+
+      <!-- Compact Level Mini-Map Strip Inside Active Lesson -->
+      <div id="lesson-minimap-strip" class="bg-white border-2 border-slate-200 rounded-2xl px-3.5 py-2.5 mb-3 flex items-center justify-between gap-2 shadow-2xs">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Live Multiplayer Score Strip (Visible During Online Match) -->
+      <div id="lesson-mp-scoreboard" class="hidden bg-sky-50 border-2 border-sky-200 rounded-2xl px-3.5 py-2 mb-4 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+        <!-- Populated dynamically during multiplayer match -->
+      </div>
+
+      <!-- Subject & Verse Badges -->
+      <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+        <span id="q-badge-subject" class="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full bg-amber-100 text-amber-800">
+          <i class="fa-solid fa-landmark"></i> Istwa
+        </span>
+        <span id="q-badge-verse" class="inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200">
+          <i class="fa-solid fa-book-bible"></i> Jenèz 1:1
+        </span>
+      </div>
+
+      <!-- Animated Character Coach Box -->
+      <div class="flex items-center gap-3.5 mb-4 bg-white border-2 border-slate-200 rounded-3xl p-3 sm:p-4 shadow-2xs">
+        <div id="coach-avatar-box" class="w-18 h-18 sm:w-20 sm:h-20 shrink-0 rounded-2xl bg-amber-100 border-2 border-amber-300 p-1.5 flex items-center justify-center overflow-visible"></div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap mb-1">
+            <span id="coach-name" class="font-bubbly font-bold text-sm sm:text-base text-slate-800">Leyo Lyon Jida</span>
+            <span id="coach-role" class="text-[11px] font-extrabold text-slate-400">• Gid</span>
+          </div>
+          <div id="coach-speech-bubble" class="bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-extrabold text-slate-700 leading-snug speech-pop">
+            « Chwazi bon repons lan — lè l bon, n ap avanse otomatikman ! »
+          </div>
+        </div>
+      </div>
+
+      <!-- Question Prompt -->
+      <h2 id="q-title" class="font-bubbly font-bold text-xl sm:text-2xl text-slate-800 leading-snug mb-1"></h2>
+      <p id="q-helper" class="text-xs sm:text-sm font-bold text-slate-500 mb-4"></p>
+
+      <!-- Interactive Stage -->
+      <div id="exercise-container" class="min-h-[220px]"></div>
+    </div>
+
+    <!-- VIEW 3: LEVEL COMPLETED & NEXT MAP LEVEL UNLOCKED -->
+    <div id="view-complete" class="hidden max-w-md mx-auto text-center py-6 space-y-6 relative overflow-hidden">
+      <div id="confetti-layer" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+
+      <div class="flex items-end justify-center gap-3 pt-2">
+        <div id="win-char-1" class="w-20 h-20 char-happy"></div>
+        <div id="win-char-2" class="w-28 h-28 char-happy" style="animation-delay: 0.14s;"></div>
+        <div id="win-char-3" class="w-20 h-20 char-happy" style="animation-delay: 0.28s;"></div>
+      </div>
+
+      <div>
+        <h2 class="font-bubbly font-bold text-3xl text-slate-800" data-i18n="levelDoneTitle">Nivo Debloke & Fini !</h2>
+        <p id="win-level-subtitle" class="text-sm font-extrabold text-slate-500 mt-1"></p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3">
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3">
+          <span class="text-[11px] font-black uppercase text-amber-600 block">XP</span>
+          <span id="win-xp" class="font-bubbly font-bold text-2xl text-amber-700">+0</span>
+        </div>
+        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3">
+          <span class="text-[11px] font-black uppercase text-emerald-600 block" data-i18n="accLabel">Presizyon</span>
+          <span id="win-accuracy" class="font-bubbly font-bold text-2xl text-emerald-700">100%</span>
+        </div>
+        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3">
+          <span class="text-[11px] font-black uppercase text-sky-600 block" data-i18n="mapStepLabel">Kat Nivo</span>
+          <span id="win-map-step" class="font-bubbly font-bold text-lg text-sky-700 leading-tight mt-1 block">→ Nivo 2</span>
+        </div>
+      </div>
+
+      <div class="bg-white border-2 border-slate-200 rounded-3xl p-4 text-left shadow-2xs">
+        <h3 class="font-bubbly font-bold text-base text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-star text-duo-gold"></i> <span data-i18n="takeawayTitle">Sa w aprann sou tèren sa a :</span>
+        </h3>
+        <ul id="win-takeaways" class="text-xs sm:text-sm font-bold text-slate-600 mt-2.5 space-y-1.5 list-disc list-inside"></ul>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button type="button" onclick="app.goHome()" class="flex-1 py-3.5 px-5 rounded-2xl bg-white border-2 border-slate-300 border-b-4 text-slate-700 font-black text-sm uppercase tracking-wider btn-duo cursor-pointer" data-i18n="backToMapBtn">
+          Retounen sou Kat la
+        </button>
+        <button type="button" id="btn-next-level-direct" onclick="app.startNextUnlockedLevel()" class="flex-1 py-3.5 px-5 rounded-2xl bg-duo-green border-duo-greenDark text-white font-black text-sm uppercase tracking-wider btn-duo cursor-pointer" data-i18n="nextLevelBtn">
+          Pwochen Nivo →
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ==================== STICKY BOTTOM FEEDBACK / VERIFY BAR ==================== -->
+  <footer id="lesson-bottom-bar" class="hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t-2 border-slate-200 transition-colors duration-200">
+    <div class="max-w-2xl mx-auto px-4 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div id="feedback-box" class="hidden flex items-start gap-3 w-full sm:w-auto flex-1">
+        <div id="feedback-badge" class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 mt-0.5 bg-duo-green text-white">
+          <i id="feedback-badge-icon" class="fa-solid fa-check text-lg"></i>
+        </div>
+        <div class="flex-1">
+          <h4 id="feedback-heading" class="font-bubbly font-bold text-base sm:text-lg text-emerald-900"></h4>
+          <p id="feedback-detail" class="text-xs sm:text-sm font-bold text-emerald-900 mt-0.5 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <div class="w-full sm:w-auto sm:min-w-[190px] ml-auto">
+        <button type="button" id="btn-lesson-action" onclick="app.handleLessonAction()" disabled class="w-full py-3.5 px-7 rounded-2xl bg-duo-green border-duo-greenDark text-white font-black text-sm sm:text-base uppercase tracking-wider btn-duo cursor-pointer" data-i18n="verifyBtn">
+          Verifye
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL (NO ALERT / CONFIRM) ==================== -->
+  <div id="app-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 border-2 border-slate-200 shadow-xl text-center space-y-4 speech-pop">
+      <div id="modal-avatar-slot" class="hidden w-24 h-24 mx-auto"></div>
+      <div id="modal-icon-slot" class="w-14 h-14 mx-auto rounded-2xl bg-rose-100 text-duo-red flex items-center justify-center text-2xl">
+        <i class="fa-solid fa-heart-crack"></i>
+      </div>
+      <h3 id="modal-heading" class="font-bubbly font-bold text-xl text-slate-800"></h3>
+      <p id="modal-message" class="text-sm font-bold text-slate-600 leading-relaxed"></p>
+      <div id="modal-buttons" class="flex gap-3 pt-2"></div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION ==================== -->
+  <script>
+    /**
+     * 1. SYNTHESIZED SOUND EFFECTS
+     */
+    class SoundFX {
+      constructor() {
+        this.muted = false;
+        this.ctx = null;
+      }
+      unlock() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+      playTone(freq, type = 'sine', duration = 0.14, delay = 0, vol = 0.14) {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+      click() { this.playTone(540, 'triangle', 0.06, 0, 0.09); }
+      right() {
+        this.playTone(523.25, 'triangle', 0.13, 0, 0.16);
+        this.playTone(659.25, 'triangle', 0.18, 0.09, 0.17);
+      }
+      wrong() {
+        this.playTone(230, 'sawtooth', 0.16, 0, 0.11);
+        this.playTone(185, 'sawtooth', 0.22, 0.11, 0.11);
+      }
+      fanfare() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          this.playTone(f, 'triangle', idx === 3 ? 0.35 : 0.13, idx * 0.11, 0.17);
+        });
+      }
+    }
+
+    /**
+     * 2. ANIMATED DUOLINGO-STYLE CHARACTERS (WITH DYNAMIC PLAYER NAME SUPPORT)
+     */
+    const CHARACTERS = {
+      leo: {
+        id: 'leo',
+        name: { ht: 'Leyo Lyon Jida', fr: 'Léo le Lion de Juda' },
+        role: { ht: 'Gid Kat la', fr: 'Guide de la Carte' },
+        specialty: { ht: 'Kat Biblik & Kilti Jeneral', fr: 'Carte Biblique & Culture' },
+        cardBg: 'bg-amber-100 border-amber-300',
+        pillBg: 'bg-amber-100 text-amber-800',
+        quotes: {
+          idle: {
+            ht: [
+              name => `« Bonjou ${name} ! Chak nivo se yon nouvo kote sou kat la ! »`,
+              name => `« ${name}, lè repons lan bon, kat la mete ajou epi avanse otomatikman ! »`
+            ],
+            fr: [
+              name => `« Bonjour ${name} ! Chaque niveau est une nouvelle étape sur la carte ! »`,
+              name => `« ${name}, bonne réponse = mise à jour et passage automatique ! »`
+            ]
+          },
+          happy: {
+            ht: [
+              name => `« WOUUU ${name} ! Bon repons ! N ap avanse sou kat la ! »`,
+              name => `« Bèl travay ${name} ! Kat la mete ajou pou ou ! »`
+            ],
+            fr: [
+              name => `« ROOAAR ${name} ! Bonne réponse ! On avance sur la carte ! »`,
+              name => `« Super ${name} ! Mise à jour automatique en cours ! »`
+            ]
+          },
+          sad: {
+            ht: [name => `« Oups ${name} ! Gade esplikasyon an anba a epi eseye ankò. »`],
+            fr: [name => `« Oups ${name} ! Lis l’explication en bas et réessaie. »`]
+          }
+        },
+        facts: {
+          ht: [
+            name => `Leyo : ${name}, ou ka klike sou chak pwen sou kat la pou wè ki kote w ye depi Jenèz rive Revelasyon !`,
+            name => `Leyo : ${name}, lè "Oto-avans: WI" aktif, chak bon repons fè w avanse otomatikman !`
+          ],
+          fr: [
+            name => `Léo : ${name}, clique sur les points de la carte pour explorer ton trajet de la Genèse à l’Apocalypse !`
+          ]
+        },
+        svg(mood = 'idle') {
+          const mouth = mood === 'happy'
+            ? '<path d="M24 43 Q32 53 40 43 Z" fill="#991B1B"/><path d="M27 46 Q32 51 37 46" fill="#F87171"/>'
+            : mood === 'sad'
+            ? '<path d="M25 48 Q32 42 39 48" stroke="#78350F" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+            : '<path d="M25 44 Q32 49 39 44" stroke="#78350F" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+          const paws = mood === 'happy'
+            ? '<circle cx="10" cy="22" r="5.5" fill="#FBBF24" stroke="#B45309" stroke-width="2"/><circle cx="54" cy="22" r="5.5" fill="#FBBF24" stroke="#B45309" stroke-width="2"/>'
+            : '<circle cx="15" cy="53" r="5" fill="#FBBF24" stroke="#B45309" stroke-width="2"/><circle cx="49" cy="53" r="5" fill="#FBBF24" stroke="#B45309" stroke-width="2"/>';
+          return `
+            <svg viewBox="0 0 64 64" class="w-full h-full overflow-visible">
+              <circle cx="32" cy="33" r="24" fill="#D97706"/>
+              <circle cx="16" cy="22" r="7" fill="#B45309"/><circle cx="48" cy="22" r="7" fill="#B45309"/>
+              <circle cx="14" cy="36" r="7" fill="#B45309"/><circle cx="50" cy="36" r="7" fill="#B45309"/>
+              <circle cx="22" cy="49" r="7" fill="#B45309"/><circle cx="42" cy="49" r="7" fill="#B45309"/>
+              <circle cx="32" cy="34" r="17.5" fill="#FCD34D"/>
+              <ellipse cx="32" cy="41.5" rx="9.5" ry="7.2" fill="#FEF3C7"/>
+              <g class="duo-eye">
+                <circle cx="25" cy="30" r="3.6" fill="#1E293B"/><circle cx="26.2" cy="28.8" r="1.3" fill="#FFFFFF"/>
+                <circle cx="39" cy="30" r="3.6" fill="#1E293B"/><circle cx="40.2" cy="28.8" r="1.3" fill="#FFFFFF"/>
+              </g>
+              <polygon points="32,38.5 28.2,34.5 35.8,34.5" fill="#92400E"/>
+              ${mouth}${paws}
+            </svg>
+          `;
+        }
+      },
+
+      ezra: {
+        id: 'ezra',
+        name: { ht: 'Pwofesè Ezra', fr: 'Professeur Ezra' },
+        role: { ht: 'Istwa & Gramè', fr: 'Histoire & Grammaire' },
+        specialty: { ht: 'Istwa, Gramè & Vokabilè', fr: 'Histoire, Grammaire & Vocabulaire' },
+        cardBg: 'bg-indigo-100 border-indigo-300',
+        pillBg: 'bg-indigo-100 text-indigo-800',
+        quotes: {
+          idle: {
+            ht: [name => `« Bonjou ${name}, ann tcheke rasin mo yo ak istwa epòk la ! »`],
+            fr: [name => `« Bonjour ${name}, analysons l’histoire et la langue ! »`]
+          },
+          happy: {
+            ht: [name => `« Bravo ${name} ! N ap mete pwogrè w ajou ! »`],
+            fr: [name => `« Bravo ${name} ! Mise à jour immédiate ! »`]
+          },
+          sad: {
+            ht: [name => `« Pa gen pwoblèm ${name}, gade nòt istorik oswa gramatikal la anba a. »`],
+            fr: [name => `« Pas de souci ${name}, regarde la note en bas. »`]
+          }
+        },
+        facts: {
+          ht: [name => `Pwofesè Ezra : ${name}, Ansyen Testaman ekri an Ebre/Arameyen epi Nouvo Testaman an Grèk.`],
+          fr: [name => `Professeur Ezra : ${name}, l’Ancien Testament est en hébreu/araméen et le Nouveau en grec.`]
+        },
+        svg(mood = 'idle') {
+          const beak = mood === 'happy'
+            ? '<polygon points="32,33 26.5,40.5 37.5,40.5" fill="#F59E0B"/>'
+            : '<polygon points="32,33 28,39 36,39" fill="#F59E0B"/>';
+          return `
+            <svg viewBox="0 0 64 64" class="w-full h-full overflow-visible">
+              <ellipse cx="32" cy="36" rx="20" ry="21" fill="#4338CA"/>
+              <ellipse cx="32" cy="41" rx="13" ry="14" fill="#E0E7FF"/>
+              <polygon points="13,18 32,9 51,18 32,24" fill="#1E1B4B"/>
+              <circle cx="24" cy="29" r="7.5" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="2.2"/>
+              <circle cx="40" cy="29" r="7.5" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="2.2"/>
+              <g class="duo-eye">
+                <circle cx="25" cy="29" r="3" fill="#0F172A"/><circle cx="39" cy="29" r="3" fill="#0F172A"/>
+              </g>
+              ${beak}
+            </svg>
+          `;
+        }
+      },
+
+      myriam: {
+        id: 'myriam',
+        name: { ht: 'Myriam Katograf la', fr: 'Myriam la Cartographe' },
+        role: { ht: 'Jewografi & Syans Sosyal', fr: 'Géographie & Sciences Sociales' },
+        specialty: { ht: 'Jewografi & Syans Sosyal', fr: 'Géographie & Sciences Sociales' },
+        cardBg: 'bg-emerald-100 border-emerald-300',
+        pillBg: 'bg-emerald-100 text-emerald-800',
+        quotes: {
+          idle: {
+            ht: [name => `« Bousòl la pare ${name} ! Ann lokalize kote sa a sou kat la. »`],
+            fr: [name => `« Boussole en main ${name} ! Localisons ce lieu. »`]
+          },
+          happy: {
+            ht: [name => `« Bon pozisyon ${name} ! Kat la avanse nan pwochen etap la ! »`],
+            fr: [name => `« Cap juste ${name} ! On passe à la suite ! »`]
+          },
+          sad: {
+            ht: [name => `« Ti devyasyon sou kat la ${name} — tcheke esplikasyon an. »`],
+            fr: [name => `« Petit écart ${name} — vérifie l’explication. »`]
+          }
+        },
+        facts: {
+          ht: [name => `Myriam : ${name}, Kwasan Fètil la konekte Mezopotami, Kanaran ak Lejip.`],
+          fr: [name => `Myriam : ${name}, le Croissant Fertile relie Mésopotamie, Canaan et Égypte.`]
+        },
+        svg(mood = 'idle') {
+          const mouth = mood === 'happy'
+            ? '<path d="M27 41 Q32 47 37 41 Z" fill="#991B1B"/>'
+            : '<path d="M28 42 Q32 45 36 42" stroke="#7C2D12" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+          return `
+            <svg viewBox="0 0 64 64" class="w-full h-full overflow-visible">
+              <path d="M14 34 C14 14, 50 14, 50 34 L53 54 L11 54 Z" fill="#059669"/>
+              <circle cx="32" cy="34" r="14" fill="#FDBA74"/>
+              <g class="duo-eye">
+                <circle cx="27" cy="33" r="2.9" fill="#1E293B"/><circle cx="37" cy="33" r="2.9" fill="#1E293B"/>
+              </g>
+              ${mouth}
+              <circle cx="49" cy="48" r="7.5" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/>
+              <polygon points="49,42.5 51.2,48 49,53.5 46.8,48" fill="#DC2626"/>
+            </svg>
+          `;
+        }
+      },
+
+      caleb: {
+        id: 'caleb',
+        name: { ht: 'Mèt Caleb', fr: 'Maître Caleb' },
+        role: { ht: 'Matematik & Mezi', fr: 'Mathématiques & Mesures' },
+        specialty: { ht: 'Matematik, Mezi & Lojik', fr: 'Mathématiques & Logique' },
+        cardBg: 'bg-sky-100 border-sky-300',
+        pillBg: 'bg-sky-100 text-sky-800',
+        quotes: {
+          idle: {
+            ht: [name => `« ${name}, ann kalkile mezi ak pwopòsyon yo ak presizyon ! »`],
+            fr: [name => `« ${name}, calculons mesures et proportions ! »`]
+          },
+          happy: {
+            ht: [name => `« Kalkil egzak ${name} ! Avansman otomatik aktive ! »`],
+            fr: [name => `« Calcul exact ${name} ! Avance automatique ! »`]
+          },
+          sad: {
+            ht: [name => `« ${name}, revize operasyon matematik la anba a. »`],
+            fr: [name => `« ${name}, vérifie le calcul en bas. »`]
+          }
+        },
+        facts: {
+          ht: [name => `Mèt Caleb : ${name}, 1 koude ≈ 0,45 mèt ; Larch Noe (300 koude) ≈ 135 mèt.`],
+          fr: [name => `Maître Caleb : ${name}, 1 coudée ≈ 0,45 m ; l’Arche (300 coudées) ≈ 135 m.`]
+        },
+        svg(mood = 'idle') {
+          const mouth = mood === 'happy'
+            ? '<path d="M27 42 Q32 48 37 42 Z" fill="#991B1B"/>'
+            : '<path d="M28 43 Q32 46 36 43" stroke="#78350F" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+          return `
+            <svg viewBox="0 0 64 64" class="w-full h-full overflow-visible">
+              <path d="M14 56 C14 44, 50 44, 50 56 Z" fill="#0284C7"/>
+              <circle cx="32" cy="34" r="14.5" fill="#FDE68A"/>
+              <path d="M18 29 C18 16, 46 16, 46 29 C42 22, 22 22, 18 29 Z" fill="#78350F"/>
+              <g class="duo-eye">
+                <circle cx="27" cy="32" r="2.9" fill="#1E293B"/><circle cx="37" cy="32" r="2.9" fill="#1E293B"/>
+              </g>
+              ${mouth}
+              <polygon points="46,23 59,49 46,49" fill="#FBBF24" stroke="#B45309" stroke-width="1.8"/>
+            </svg>
+          `;
+        }
+      },
+
+      lea: {
+        id: 'lea',
+        name: { ht: 'Léa', fr: 'Léa' },
+        role: { ht: 'Kamarad', fr: 'Coéquipière' },
+        specialty: { ht: 'Kwonoloji & Ankourajman', fr: 'Chronologie' },
+        cardBg: 'bg-rose-100 border-rose-300',
+        pillBg: 'bg-rose-100 text-rose-800',
+        quotes: {
+          idle: {
+            ht: [name => `« ${name}, n ap travèse tout kat la ansanm ! »`],
+            fr: [name => `« ${name}, traversons la carte ensemble ! »`]
+          },
+          happy: {
+            ht: [name => `« Woyyy ${name} ! Ou fè l byen ! »`],
+            fr: [name => `« Super ${name} ! Bien joué ! »`]
+          },
+          sad: {
+            ht: [name => `« Pa dekouraje ${name}, n ap reprann li ! »`],
+            fr: [name => `« Pas grave ${name}, on réessaie ! »`]
+          }
+        },
+        facts: {
+          ht: [name => `Léa : ${name}, chak nivo fini debloke pwochen kote sou kat la !`],
+          fr: [name => `Léa : ${name}, chaque niveau terminé débloque l’étape suivante !`]
+        },
+        svg(mood = 'idle') {
+          const mouth = mood === 'happy'
+            ? '<path d="M27 40 Q32 47 37 40 Z" fill="#BE123C"/>'
+            : '<path d="M28 41 Q32 44 36 41" stroke="#881337" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+          return `
+            <svg viewBox="0 0 64 64" class="w-full h-full overflow-visible">
+              <circle cx="15" cy="26" r="7" fill="#4C1D95"/><circle cx="49" cy="26" r="7" fill="#4C1D95"/>
+              <path d="M16 56 C16 45, 48 45, 48 56 Z" fill="#F43F5E"/>
+              <circle cx="32" cy="33" r="14" fill="#FED7AA"/>
+              <path d="M18 30 C18 17, 46 17, 46 30 C40 24, 24 24, 18 30 Z" fill="#4C1D95"/>
+              <g class="duo-eye">
+                <circle cx="27" cy="33" r="2.9" fill="#1E293B"/><circle cx="37" cy="33" r="2.9" fill="#1E293B"/>
+              </g>
+              ${mouth}
+            </svg>
+          `;
+        }
+      },
+
+      jonas: {
+        id: 'jonas',
+        name: { ht: 'Jonas', fr: 'Jonas' },
+        role: { ht: 'Eksploratè Nouvo Testaman', fr: 'Explorateur NT' },
+        specialty: { ht: 'Vwayaj & Senbòl', fr: 'Voyages & Symboles' },
+        cardBg: 'bg-purple-100 border-purple-300',
+        pillBg: 'bg-purple-100 text-purple-800',
+        quotes: {
+          idle: {
+            ht: [name => `« ${name}, soti nan Eden rive nan Patmòs ak Revelasyon ! »`],
+            fr: [name => `« ${name}, d’Éden jusqu’à Patmos et l’Apocalypse ! »`]
+          },
+          happy: {
+            ht: [name => `« Twò fò ${name} ! Kontinye ! »`],
+            fr: [name => `« Trop fort ${name} ! Continue ! »`]
+          },
+          sad: {
+            ht: [name => `« ${name}, tcheke endis la anba a. »`],
+            fr: [name => `« ${name}, vérifie l’indice en bas. »`]
+          }
+        },
+        facts: {
+          ht: [name => `Jonas : ${name}, Apot Jan te ekri liv Revelasyon an sou zile Patmòs nan lanmè Eje.`],
+          fr: [name => `Jonas : ${name}, l’Apocalypse a été écrite sur l’île de Patmos.`]
+        },
+        svg(mood = 'idle') {
+          const mouth = mood === 'happy'
+            ? '<path d="M27 40 Q32 47 37 40 Z" fill="#6D28D9"/>'
+            : '<path d="M28 41 Q32 44 36 41" stroke="#4C1D95" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+          return `
+            <svg viewBox="0 0 64 64" class="w-full h-full overflow-visible">
+              <path d="M16 56 C16 45, 48 45, 48 56 Z" fill="#8B5CF6"/>
+              <circle cx="32" cy="33" r="14" fill="#FDBA74"/>
+              <path d="M18 28 Q32 14 46 28 Z" fill="#1E293B"/>
+              <g class="duo-eye">
+                <circle cx="27" cy="33" r="2.9" fill="#1E293B"/><circle cx="37" cy="33" r="2.9" fill="#1E293B"/>
+              </g>
+              ${mouth}
+            </svg>
+          `;
+        }
+      }
+    };
+
+    /**
+     * 3. 6 ACADEMIC SUBJECTS
+     */
+    const SUBJECTS = {
+      histoire: { name: { ht: 'Istwa', fr: 'Histoire' }, icon: 'fa-landmark', charId: 'ezra', badge: 'bg-amber-100 text-amber-800', bar: 'bg-amber-500', desc: { ht: 'Kwonoloji, wa, pwofèt ak anpi.', fr: 'Chronologie, rois, prophètes et empires.' } },
+      geographie: { name: { ht: 'Jewografi', fr: 'Géographie' }, icon: 'fa-earth-americas', charId: 'myriam', badge: 'bg-emerald-100 text-emerald-800', bar: 'bg-emerald-500', desc: { ht: 'Rivyè, mòn, dezè, wout ak zile.', fr: 'Fleuves, montagnes, déserts et îles.' } },
+      maths: { name: { ht: 'Matematik', fr: 'Mathématiques' }, icon: 'fa-calculator', charId: 'caleb', badge: 'bg-sky-100 text-sky-800', bar: 'bg-sky-500', desc: { ht: 'Mezi antik, pwopòsyon, dire ak chif.', fr: 'Mesures antiques, proportions, durées et chiffres.' } },
+      sociales: { name: { ht: 'Syans Sosyal', fr: 'Sciences Sociales' }, icon: 'fa-users', charId: 'myriam', badge: 'bg-purple-100 text-purple-800', bar: 'bg-purple-500', desc: { ht: 'Lwa, komès, metye ak lavi sosyal.', fr: 'Lois, commerce, métiers et société.' } },
+      grammaire: { name: { ht: 'Gramè & Vokabilè', fr: 'Grammaire & Vocabulaire' }, icon: 'fa-spell-check', charId: 'ezra', badge: 'bg-rose-100 text-rose-800', bar: 'bg-rose-500', desc: { ht: 'Ebre, grèk, etimoloji ak ekspresyon.', fr: 'Hébreu, grec, étymologie et expressions.' } },
+      culture: { name: { ht: 'Kilti Jeneral', fr: 'Culture Générale' }, icon: 'fa-lightbulb', charId: 'leo', badge: 'bg-indigo-100 text-indigo-800', bar: 'bg-indigo-500', desc: { ht: 'Senbòl inivèsèl ak patrimwàn.', fr: 'Symboles universels et patrimoine.' } }
+    };
+
+    /**
+     * 4. MAP LEVELS FROM GENESIS TO REVELATION
+     * Each level has coordinates (x, y) on the Master Route Map, region/terrain metadata,
+     * a character guide, and multidisciplinary questions.
+     */
+    const MAP_LEVELS = [
+      {
+        id: 'lvl1',
+        number: 1,
+        x: 48,
+        y: 66,
+        region: { ht: 'Jaden Eden & Kwasan Fètil', fr: 'Éden & Croissant Fertile' },
+        terrain: { ht: 'Rivyè & Tè Fètil', fr: 'Fleuves & Terres Fertiles' },
+        title: { ht: 'Nivo 1 : Kreyasyon & Eden', fr: 'Niveau 1 : Création & Éden' },
+        subtitle: { ht: 'Jenèz 1–2', fr: 'Genèse 1–2' },
+        guideId: 'leo',
+        colorHex: '#58CC02',
+        takeaways: {
+          ht: ['Gramè : « Towou-bowou » ak rasin « Adan / Adamah ».', 'Jewografi : Rivyè Tig ak Efrat.', 'Matematik : Semèn 7 jou a.'],
+          fr: ['Grammaire : « Tohu-bohu » et « Adam / Adamah ».', 'Géographie : Tigre et Euphrate.', 'Mathématiques : Semaine de 7 jours.']
+        },
+        questions: [
+          {
+            type: 'qcm',
+            subject: 'grammaire',
+            verse: 'Jenèz 1:2',
+            prompt: { ht: 'Ki ekspresyon soti nan mo ebre « Tohu-va-Bohu » nan Jenèz 1:2 ?', fr: 'Quelle expression vient de l’hébreu « Tohu-va-Bohu » dans Genèse 1:2 ?' },
+            helper: { ht: 'Klike sou repons lan — lè l bon, kat la avanse otomatikman !', fr: 'Clique sur la réponse — bonne réponse = passage auto !' },
+            options: [
+              { id: 'a', text: { ht: 'Towou-bowou (gwo dezòd / konfizyon)', fr: 'Tohu-bohu (grand désordre / chaos)' } },
+              { id: 'b', text: { ht: 'Brouhaha (yon ti bri dous)', fr: 'Brouhaha (douce musique)' } },
+              { id: 'c', text: { ht: 'Kalfou (kwazman wout)', fr: 'Carrefour (croisement)' } }
+            ],
+            answer: 'a',
+            explanation: { ht: '« Tohu-va-Bohu » dekri tè a ki te san fòm epi vid nan Jenèz 1:2.', fr: '« Tohu-va-Bohu » décrit la terre informe et vide en Genèse 1:2.' }
+          },
+          {
+            type: 'qcm',
+            subject: 'geographie',
+            verse: 'Jenèz 2:14',
+            prompt: { ht: 'Kilès nan rivyè sa yo ki toujou koule nan Mezopotami (Irak) ?', fr: 'Lequel de ces fleuves coule encore en Mésopotamie (Irak) ?' },
+            helper: { ht: 'Chwazi bon rivyè istorik la.', fr: 'Choisis le bon fleuve historique.' },
+            options: [
+              { id: 'a', text: { ht: 'Efrat ak Tig la', fr: 'L’Euphrate & le Tigre' } },
+              { id: 'b', text: { ht: 'Rivyè Latibonit', fr: 'Fleuve Artibonite' } },
+              { id: 'c', text: { ht: 'Rivyè Amazòn nan', fr: 'L’Amazone' } }
+            ],
+            answer: 'a',
+            explanation: { ht: 'Jenèz 2:14 site Tig ak Efrat nan kè Mezopotami.', fr: 'Genèse 2:14 mentionne le Tigre et l’Euphrate en Mésopotamie.' }
+          },
+          {
+            type: 'qcm',
+            subject: 'maths',
+            verse: 'Jenèz 2:2',
+            prompt: { ht: 'Ki sik tan inivèsèl ki soti dirèkteman nan resi Jenèz 2:2 ?', fr: 'Quel cycle du temps mondial vient de Genèse 2:2 ?' },
+            helper: { ht: 'Mezi tan chak jou.', fr: 'Mesure du temps.' },
+            options: [
+              { id: 'a', text: { ht: 'Semèn 7 jou a', fr: 'La semaine de 7 jours' } },
+              { id: 'b', text: { ht: 'Ane bisèkstil 366 jou', fr: 'L’année bissextile de 366 jours' } },
+              { id: 'c', text: { ht: '60 segonn nan yon minit', fr: '60 secondes par minute' } }
+            ],
+            answer: 'a',
+            explanation: { ht: 'Semèn 7 jou a soti nan ritm 6 jou travay + repo nan Jenèz.', fr: 'La semaine de 7 jours vient du cycle de Genèse 2.' }
+          }
+        ]
+      },
+
+      {
+        id: 'lvl2',
+        number: 2,
+        x: 120,
+        y: 44,
+        region: { ht: 'Mòn Ararat & Tè Delij la', fr: 'Monts d’Ararat' },
+        terrain: { ht: 'Gwo Mòn & Lanmè', fr: 'Hautes Montagnes' },
+        title: { ht: 'Nivo 2 : Larch Noe & Mòn Ararat', fr: 'Niveau 2 : L’Arche & Ararat' },
+        subtitle: { ht: 'Jenèz 6–9', fr: 'Genèse 6–9' },
+        guideId: 'caleb',
+        colorHex: '#1CB0F6',
+        takeaways: {
+          ht: ['Matematik : 300 koude ≈ 135 mèt.', 'Jewografi : Mòn Ararat nan lès Tiki.', 'Kilti : Pijon ak branch oliv.'],
+          fr: ['Mathématiques : 300 coudées ≈ 135 m.', 'Géographie : Monts d’Ararat.', 'Culture : Colombe et rameau d’olivier.']
+        },
+        questions: [
+          {
+            type: 'qcm',
+            subject: 'maths',
+            verse: 'Jenèz 6:15',
+            prompt: { ht: '300 koude longè Larch la (1 koude ≈ 0,45 m) fè anviwon konbyen mèt ?', fr: '300 coudées de long (1 coudée ≈ 0,45 m) font environ combien de mètres ?' },
+            helper: { ht: 'Kalkile 300 × 0,45.', fr: 'Calcule 300 × 0,45.' },
+            options: [
+              { id: 'a', text: { ht: '135 mèt', fr: '135 mètres' } },
+              { id: 'b', text: { ht: '30 mèt', fr: '30 mètres' } },
+              { id: 'c', text: { ht: '600 mèt', fr: '600 mètres' } }
+            ],
+            answer: 'a',
+            explanation: { ht: '300 × 0,45 m = 135 mèt longè.', fr: '300 × 0,45 m = 135 mètres.' }
+          },
+          {
+            type: 'qcm',
+            subject: 'geographie',
+            verse: 'Jenèz 8:4',
+            prompt: { ht: 'Ki kote chèn mòn Ararat la sitiye jodi a ?', fr: 'Où se trouvent les monts d’Ararat aujourd’hui ?' },
+            helper: { ht: 'Repè jeyografik modèn.', fr: 'Repère géographique.' },
+            options: [
+              { id: 'a', text: { ht: 'Nan lès peyi Tiki', fr: 'Dans l’est de la Turquie' } },
+              { id: 'b', text: { ht: 'Nan sid Brezil', fr: 'Dans le sud du Brésil' } },
+              { id: 'c', text: { ht: 'Nan nò Island', fr: 'Dans le nord de l’Islande' } }
+            ],
+            answer: 'a',
+            explanation: { ht: 'Masif Ararat la sitiye nan lès peyi Tiki.', fr: 'Le massif d’Ararat est situé dans l’est de la Turquie.' }
+          },
+          {
+            type: 'qcm',
+            subject: 'culture',
+            verse: 'Jenèz 8:11',
+            prompt: { ht: 'Ki zwazo ki te retounen ak yon fèy oliv kòm siy lapè ?', fr: 'Quel oiseau revint avec un rameau d’olivier ?' },
+            helper: { ht: 'Senbòl lapè inivèsèl.', fr: 'Symbole de paix.' },
+            options: [
+              { id: 'a', text: { ht: 'Yon pijon', fr: 'Une colombe' } },
+              { id: 'b', text: { ht: 'Yon moustik', fr: 'Un moustique' } },
+              { id: 'c', text: { ht: 'Yon pwason', fr: 'Un poisson' } }
+            ],
+            answer: 'a',
+            explanation: { ht: 'Pijon an ak branch oliv la vin senbòl lapè nan tout mond lan.', fr: 'La colombe au rameau d’olivier est un symbole universel de paix.' }
+          }
+        ]
+      },
+
+      {
+        id: 'lvl3',
+        number: 3,
+        x: 192,
+        y: 72,
+        region: { ht: 'Plèn Chineya / Babilòn', fr: 'Plaine de Shinear / Babel' },
+        terrain: { ht: 'Vil Antik & Brik', fr: 'Cités Antiques' },
+        title: { ht: 'Nivo 3 : Tou Babèl & Lang yo', fr: 'Niveau 3 : Babel & Les Langues' },
+        subtitle: { ht: 'Jenèz 10–11', fr: 'Genèse 10–11' },
+        guideId: 'ezra',
+        colorHex: '#CE82FF',
+        takeaways: {
+          ht: ['Istwa : Brik kwit ak bitim nan Mezopotami.', 'Gramè : Rasin ebre « balal ».', 'Syans Sosyal : Tab 70 nasyon yo.'],
+          fr: ['Histoire : Briques et bitume.', 'Grammaire : Racine hébraïque « balal ».', 'Sciences Sociales : Table des Nations.']
+        },
+        questions: [
+          {
+            type: 'qcm',
+            subject: 'histoire',
+            verse: 'Jenèz 11:3',
+            prompt: { ht: 'Ki materyèl batisè Babèl yo te itilize kòm mòtye ?', fr: 'Quel matériau servait de mortier à Babel ?' },
+            helper: { ht: 'Resous natirèl Mezopotami.', fr: 'Ressource locale.' },
+            options: [
+              { id: 'a', text: { ht: 'Bitim natirèl ak brik kwit', fr: 'Du bitume et des briques cuites' } },
+              { id: 'b', text: { ht: 'Glas ak nèj', fr: 'La glace et la neige' } },
+              { id: 'c', text: { ht: 'Plastik resikle', fr: 'Du plastique' } }
+            ],
+            answer: 'a',
+            explanation: { ht: 'Yo te itilize brik kwit ak bitim nan plèn Mezopotami.', fr: 'Les briques cuites et le bitume étaient utilisés en Mésopotamie.' }
+          },
+          {
+            type: 'qcm',
+            subject: 'sociales',
+            verse: 'Jenèz 10',
+            prompt: { ht: 'Kijan yo rele chapit 10 Jenèz la ki klase pèp antik yo ?', fr: 'Comment appelle-t-on le chapitre 10 de la Genèse ?' },
+            helper: { ht: 'Kat etnografik antik.', fr: 'Panorama ethnographique.' },
+            options: [
+              { id: 'a', text: { ht: 'Tab Nasyon yo', fr: 'La Table des Nations' } },
+              { id: 'b', text: { ht: 'Tablo Peryodik Chimik la', fr: 'Le tableau périodique' } },
+              { id: 'c', text: { ht: 'Lis Olimpiyad la', fr: 'La liste olympique' } }
+            ],
+            answer: 'a',
+            explanation: { ht: 'Jenèz 10 se « Tab Nasyon yo » ki prezante divèsite pèp ak lang yo.', fr: 'Genèse 10 est appelée la « Table des Nations ».' }
+          }
+        ]
+      },
+
+      {
+        id: 'lvl4',
+        number: 4,
+        x: 264,
+        y: 42,
+        region: { ht: 'Our → Kanaran → Lejip', fr: 'Ur → Canaan → Égypte' },
+        terrain: { ht: 'Wout Komès & Vale Nil', fr: 'Routes & Vallée du Nil' },
+        title: { ht: 'Nivo 4 : Patriyach yo & Jozèf', fr: 'Niveau 4 : Patriarches & Joseph' },
+        subtitle: { ht: 'Jenèz 12–50', fr: 'Genèse 12–50' },
+        guideId: 'myriam',
+        colorHex: '#F59E0B',
+        takeaways: {
+          ht: ['Jewografi : Depa soti nan Our rive Kanaran ak Lejip.', 'Matematik : 1/5yèm = 20% rekòt yo.', 'Istwa : Istwa Jozèf nan Lejip.'],
+          fr: ['Géographie : D’Ur vers Canaan et l’Égypte.', 'Mathématiques : 1/5e = 20%.', 'Histoire : Joseph en Égypte.']
+        },
+        questions: [
+          {
+            type: 'qcm',
+            subject: 'maths',
+            verse: 'Jenèz 41:34',
+            prompt: { ht: 'Konbyen pousan (%) 1/5yèm (yon senkyèm) rekòt Jozèf yo reprezante ?', fr: 'Quel pourcentage représente 1/5e des récoltes ?' },
+            helper: { ht: '1 ÷ 5 an %.', fr: '1 ÷ 5 en %.' },
+            options: [
+              { id: 'a', text: { ht: '20%', fr: '20%' } },
+              { id: 'b', text: { ht: '50%', fr: '50%' } },
+              { id: 'c', text: { ht: '10%', fr: '10%' } }
+            ],
+            answer: 'a',
+            explanation: { ht: '1/5 = 0,20 = 20%.', fr: '1/5 = 0,20 = 20%.' }
+          },
+          {
+            type: 'qcm',
+            subject: 'geographie',
+            verse: 'Jenèz 11:31',
+            prompt: { ht: 'Nan ki gwo vil antik Abraam te kòmanse vwayaj li ?', fr: 'Dans quelle cité antique Abraham a-t-il commencé son voyage ?' },
+            helper: { ht: 'Vil nan Kalde / Sid Irak.', fr: 'Cité de Chaldée.' },
+            options: [
+              { id: 'a', text: { ht: 'Our (nan Kalde)', fr: 'Ur (en Chaldée)' } },
+              { id: 'b', text: { ht: 'Pari', fr: 'Paris' } },
+              { id: 'c', text: { ht: 'Tokyò', fr: 'Tokyo' } }
+            ],
+            answer: 'a',
+            explanation: { ht: 'Abraam te soti nan vil Our anvan l ale nan Kanaran.', fr: 'Abraham est parti d’Ur en Chaldée vers Canaan.' }
+          }
+        ]
+      },
+
+      {
+        id: 'lvl5',
+        number: 5,
+        x: 336,
+        y: 68,
+        region: { ht: 'Dezè Sinayi & Tè Pwomiz', fr: 'Désert du Sinaï' },
+        terrain: { ht: 'Dezè & Kòd Lalwa', fr: 'Désert & Loi' },
+        title: { ht: 'Nivo 5 : Egzòd & Sinayi', fr: 'Niveau 5 : Exode & Sinaï' },
+        subtitle: { ht: 'Egzòd – Detewonòm', fr: 'Exode – Deutéronome' },
+        guideId: 'caleb',
+        colorHex: '#0284C7',
+        takeaways: {
+          ht: ['Syans Sosyal : Lwa sosyal ak jistis.', 'Jewografi : Penensil Sinayi ant Lejip ak Kanaran.', 'Matematik : Dimansyon Tabènak la.'],
+          fr: ['Sciences Sociales : Lois sociales.', 'Géographie : Péninsule du Sinaï.', 'Mathématiques : Mesures du Tabernacle.']
+        },
+        questions: [
+          {
+            type: 'qcm',
+            subject: 'geographie',
+            verse: 'Egzòd 19:1',
+            prompt: { ht: 'Ki kote Moyiz te resevwa Dis Kòmandman yo ?', fr: 'Où Moïse a-t-il reçu les Dix Commandements ?' },
+            helper: { ht: 'Mòn nan dezè a.', fr: 'Montagne du désert.' },
+            options: [
+              { id: 'a', text: { ht: 'Mòn Sinayi', fr: 'Le mont Sinaï' } },
+              { id: 'b', text: { ht: 'Mòn Evèrèst', fr: 'L’Everest' } },
+              { id: 'c', text: { ht: 'Zil Kiba', fr: 'L’île de Cuba' } }
+            ],
+            answer: 'a',
+            explanation: { ht: 'Alyans lwa a te fèt bò mòn Sinayi nan dezè a.', fr: 'L’alliance de la Loi a eu lieu au mont Sinaï.' }
+          },
+          {
+            type: 'qcm',
+            subject: 'sociales',
+            verse: 'Levitik 25',
+            prompt: { ht: 'Ki prensip sosyal chak 50 lane nan lwa Izrayèl la ?', fr: 'Quel principe social revenait tous les 50 ans ?' },
+            helper: { ht: 'Ane libète ak repo tè a.', fr: 'Année de libération.' },
+            options: [
+              { id: 'a', text: { ht: 'Ane Jubilé a', fr: 'L’année du Jubilé' } },
+              { id: 'b', text: { ht: 'Ane Espas la', fr: 'L’année spatiale' } },
+              { id: 'c', text: { ht: 'Ane Lajan Papye a', fr: 'L’année du papier-monnaie' } }
+            ],
+            answer: 'a',
+            explanation: { ht: 'Jubilé a (chak 50 lane) te retabli tè ak libète fanmi yo.', fr: 'Le Jubilé rétablissait les terres et la liberté.' }
+          }
+        ]
+      },
+
+      {
+        id: 'lvl6',
+        number: 6,
+        x: 408,
+        y: 38,
+        region: { ht: 'Jerizalèm & Pwezi Sòm yo', fr: 'Jérusalem & Psaumes' },
+        terrain: { ht: 'Kolèj Jerizalèm', fr: 'Collines de Jérusalem' },
+        title: { ht: 'Nivo 6 : Wa, Pwofèt & Sòm', fr: 'Niveau 6 : Rois, Prophètes & Psaumes' },
+        subtitle: { ht: 'Samyèl – Malachi', fr: 'Samuel – Malachie' },
+        guideId: 'lea',
+        colorHex: '#E11D48',
+        takeaways: {
+          ht: ['Gramè : Paralelis powetik nan Sòm ak Pwovèb.', 'Istwa : Wayòm Izrayèl ak Jida.', 'Kilti : Sajès Salomon.'],
+          fr: ['Grammaire : Parallélisme poétique.', 'Histoire : Royaumes d’Israël et Juda.', 'Culture : Sagesse.']
+        },
+        questions: [
+          {
+            type: 'qcm',
+            subject: 'grammaire',
+            verse: 'Sòm 23:1',
+            prompt: { ht: 'Ki figi estil ki genyen nan « Seyè a se bèje mwen » ?', fr: 'Quelle figure de style trouve-t-on dans « L’Éternel est mon berger » ?' },
+            helper: { ht: 'Konparezon dirèk san « tankou ».', fr: 'Image directe.' },
+            options: [
+              { id: 'a', text: { ht: 'Yon metafò', fr: 'Une métaphore' } },
+              { id: 'b', text: { ht: 'Yon pwen-virgil', fr: 'Un point-virgule' } },
+              { id: 'c', text: { ht: 'Yon soustraksyon', fr: 'Une soustraction' } }
+            ],
+            answer: 'a',
+            explanation: { ht: 'Se yon metafò powetik ki montre pwoteksyon ak swen.', fr: 'C’est une métaphore poétique de protection et de soin.' }
+          },
+          {
+            type: 'qcm',
+            subject: 'histoire',
+            verse: '1 Wa 6',
+            prompt: { ht: 'Ki wa ki te bati premye gwo Tanp nan Jerizalèm ?', fr: 'Quel roi a bâti le premier Temple de Jérusalem ?' },
+            helper: { ht: 'Pitit gason David.', fr: 'Fils de David.' },
+            options: [
+              { id: 'a', text: { ht: 'Wa Salomon', fr: 'Le roi Salomon' } },
+              { id: 'b', text: { ht: 'Seza Ogis', fr: 'César Auguste' } },
+              { id: 'c', text: { ht: 'Wa Minòs', fr: 'Le roi Minos' } }
+            ],
+            answer: 'a',
+            explanation: { ht: 'Salomon te konstwi Tanp Jerizalèm nan.', fr: 'Salomon a construit le premier Temple de Jérusalem.' }
+          }
+        ]
+      },
+
+      {
+        id: 'lvl7',
+        number: 7,
+        x: 472,
+        y: 56,
+        region: { ht: 'Mediterane, Patmòs & Revelasyon', fr: 'Méditerranée, Patmos & Apocalypse' },
+        terrain: { ht: 'Zil Eje & Fen Liv la', fr: 'Île de Patmos & Clôture' },
+        title: { ht: 'Nivo 7 : Levanjil & Revelasyon', fr: 'Niveau 7 : Évangiles & Apocalypse' },
+        subtitle: { ht: 'Matye – Revelasyon', fr: 'Matthieu – Apocalypse' },
+        guideId: 'jonas',
+        colorHex: '#7C3AED',
+        takeaways: {
+          ht: ['Jewografi : Zile Patmòs nan lanmè Eje.', 'Gramè : Mo grèk « Alfa ak Omega ».', 'Kilti : Senbòl Revelasyon.'],
+          fr: ['Géographie : Île de Patmos.', 'Grammaire : « Alpha et Oméga » en grec.', 'Culture : Symboles de l’Apocalypse.']
+        },
+        questions: [
+          {
+            type: 'qcm',
+            subject: 'grammaire',
+            verse: 'Revelasyon 1:8',
+            prompt: { ht: 'Nan alfabè grèk la, « Alfa » se premye lèt la; ki lèt ki « Omega » ?', fr: 'Dans l’alphabet grec, « Alpha » est la première lettre ; qu’est-ce qu’« Oméga » ?' },
+            helper: { ht: 'Kòmansman ak fen alfabè grèk la.', fr: 'Début et fin de l’alphabet grec.' },
+            options: [
+              { id: 'a', text: { ht: 'Dènye lèt alfabè grèk la (Ω)', fr: 'La dernière lettre de l’alphabet grec (Ω)' } },
+              { id: 'b', text: { ht: 'Yon chif women', fr: 'Un chiffre romain' } },
+              { id: 'c', text: { ht: 'Yon enstriman mizik', fr: 'Un instrument de musique' } }
+            ],
+            answer: 'a',
+            explanation: { ht: 'Alfa (Α) se premye lèt grèk la, Omega (Ω) se dènye a — sa vle di « depi nan kòmansman rive nan fen ».', fr: 'Alpha (Α) est la première lettre et Oméga (Ω) la dernière.' }
+          },
+          {
+            type: 'qcm',
+            subject: 'geographie',
+            verse: 'Revelasyon 1:9',
+            prompt: { ht: 'Sou ki zile nan lanmè Eje Jan te ye lè l t ap ekri Revelasyon ?', fr: 'Sur quelle île de la mer Égée Jean se trouvait-il ?' },
+            helper: { ht: 'Zile grèk nan lanmè Eje.', fr: 'Île grecque.' },
+            options: [
+              { id: 'a', text: { ht: 'Zile Patmòs', fr: 'L’île de Patmos' } },
+              { id: 'b', text: { ht: 'Zile Hawaii', fr: 'Hawaï' } },
+              { id: 'c', text: { ht: 'Zile Madagaska', fr: 'Madagascar' } }
+            ],
+            answer: 'a',
+            explanation: { ht: 'Revelasyon 1:9 presize zile Patmòs nan lanmè Eje.', fr: 'Apocalypse 1:9 mentionne l’île de Patmos en mer Égée.' }
+          }
+        ]
+      }
+    ];
+
+    /**
+     * 5. TRANSLATIONS (HT / FR)
+     */
+    const I18N = {
+      ht: {
+        tabMap: 'Kat Nivo yo',
+        tabOnline: 'Jwe An Liy',
+        tabSubjects: '6 Matyè',
+        tabChars: 'Personaj',
+        mpTitle: 'Aren Multijouè An Liy',
+        mpOnlineBadge: 'An Liy',
+        mpRoomLabel: 'Chanm :',
+        mpCreateRoom: 'Kreye Nouvo Chanm',
+        mpGenCode: 'Nouvo Kòd',
+        mpJoinRoom: 'Rantre ak Kòd Chanm',
+        mpJoinBtn: 'Antre',
+        mpLaunchMatch: 'Defi Dirèk (Jenèz → Rev.)',
+        mpStartMatchBtn: 'Kòmanse Match la',
+        mpPlayersTitle: 'Jwè nan Chanm nan',
+        mpAddChallenger: 'Ajoute Rival',
+        mpChatTitle: 'Mesaj Chanm nan',
+        resetBtn: 'Mete a 0',
+        worldMapTitle: 'Kat Wout Jenèz → Revelasyon',
+        disciplinesLabel: 'Matyè :',
+        subjTitle: 'Pwogrè pa Matyè (Depi a 0)',
+        subjSub: 'Chak bon repons mete matyè a ak kat la ajou otomatikman.',
+        charsTitle: 'Ti Personaj ScripturaQuest yo',
+        charsSub: 'Klike sou yon personaj pou w wè l sote epi pataje yon enfòmasyon.',
+        levelDoneTitle: 'Nivo Debloke & Fini !',
+        accLabel: 'Presizyon',
+        mapStepLabel: 'Kat Nivo',
+        takeawayTitle: 'Sa w aprann sou tèren sa a :',
+        backToMapBtn: 'Retounen sou Kat la',
+        nextLevelBtn: 'Pwochen Nivo →',
+        verifyBtn: 'Verifye',
+        continueBtn: 'Kontinye',
+        refillBtn: 'Ranpli kè yo',
+        rightAutoMsg: 'Bon repons ! Kat la ap mete ajou epi avanse otomatikman...',
+        rightManualMsg: 'Bon repons ! Peze Kontinye pou avanse.',
+        wrongMsg: 'Pa toutafè ! Gade eksplikasyon an.',
+        lockedTitle: 'Nivo sa a poko debloke',
+        lockedBody: 'Fini nivo ki anvan l sou kat la pou w ouvri kote sa a !',
+        okBtn: 'Dakò',
+        resetTitle: 'Rekòmanse tout bagay a 0 ?',
+        resetBody: 'XP, seri, kè ak nivo fini yo ap tounen a 0.',
+        cancelBtn: 'Anile',
+        confirmResetBtn: 'Wi, mete a 0',
+        quitTitle: 'Kite nivo sa a ?',
+        quitBody: 'Pwogrè kesyon ki poko fini nan nivo sa a ap pèdi.',
+        stayBtn: 'Rete',
+        leaveBtn: 'Kite',
+        noHeartsTitle: 'Ou pa gen kè ankò !',
+        noHeartsBody: 'Ou ka ranpli 5 kè w yo gratis pou w kontinye.',
+        freeRefillBtn: 'Ranpli 5 kè gratis'
+      },
+      fr: {
+        tabMap: 'Carte des Niveaux',
+        tabOnline: 'Jouer en Ligne',
+        tabSubjects: '6 Matières',
+        tabChars: 'Personnages',
+        mpTitle: 'Arène Multijoueur en Ligne',
+        mpOnlineBadge: 'En Ligne',
+        mpRoomLabel: 'Salon :',
+        mpCreateRoom: 'Créer un Salon',
+        mpGenCode: 'Nouveau Code',
+        mpJoinRoom: 'Rejoindre avec Code',
+        mpJoinBtn: 'Entrer',
+        mpLaunchMatch: 'Duel Direct (Genèse → Apoc.)',
+        mpStartMatchBtn: 'Lancer le Match',
+        mpPlayersTitle: 'Joueurs dans le Salon',
+        mpAddChallenger: 'Ajouter Rival',
+        mpChatTitle: 'Messages du Salon',
+        resetBtn: 'Mettre à 0',
+        worldMapTitle: 'Carte Genèse → Apocalypse',
+        disciplinesLabel: 'Matières :',
+        subjTitle: 'Progression par Matière (Depuis 0)',
+        subjSub: 'Chaque bonne réponse met la matière et la carte à jour automatiquement.',
+        charsTitle: 'Les Personnages ScripturaQuest',
+        charsSub: 'Clique sur un personnage pour le voir sauter et partager une astuce.',
+        levelDoneTitle: 'Niveau Terminé & Carte Mise à Jour !',
+        accLabel: 'Précision',
+        mapStepLabel: 'Carte',
+        takeawayTitle: 'Ce que tu as appris sur cette étape :',
+        backToMapBtn: 'Retour à la Carte',
+        nextLevelBtn: 'Niveau Suivant →',
+        verifyBtn: 'Vérifier',
+        continueBtn: 'Continuer',
+        refillBtn: 'Recharger les cœurs',
+        rightAutoMsg: 'Bonne réponse ! Mise à jour et passage automatique...',
+        rightManualMsg: 'Bonne réponse ! Clique sur Continuer.',
+        wrongMsg: 'Pas tout à fait ! Lis l’explication.',
+        lockedTitle: 'Niveau verrouillé',
+        lockedBody: 'Termine d’abord l’étape précédente sur la carte !',
+        okBtn: 'Compris',
+        resetTitle: 'Tout remettre à 0 ?',
+        resetBody: 'XP, série, cœurs et niveaux terminés reviendront à 0.',
+        cancelBtn: 'Annuler',
+        confirmResetBtn: 'Oui, remettre à 0',
+        quitTitle: 'Quitter ce niveau ?',
+        quitBody: 'La progression en cours de ce niveau sera perdue.',
+        stayBtn: 'Rester',
+        leaveBtn: 'Quitter',
+        noHeartsTitle: 'Plus de cœurs !',
+        noHeartsBody: 'Recharge tes 5 cœurs gratuitement pour continuer.',
+        freeRefillBtn: 'Recharger 5 cœurs'
+      }
+    };
+
+    /**
+     * 6. MAIN APPLICATION CONTROLLER
+     */
+    const app = {
+      sound: new SoundFX(),
+      STORAGE_KEY: 'scripturaquest_map_v3_zero',
+      autoAdvanceTimer: null,
+
+      state: {
+        lang: 'ht',
+        autoAdvance: true, // Automatically updates & advances on every right answer
+        player: null, // { name: string, email: string }
+        xp: 0,
+        streak: 0,
+        hearts: 5,
+        completedLevels: [],
+        subjectProgress: {
+          histoire: { done: 0, total: 2 },
+          geographie: { done: 0, total: 4 },
+          maths: { done: 0, total: 3 },
+          sociales: { done: 0, total: 2 },
+          grammaire: { done: 0, total: 2 },
+          culture: { done: 0, total: 1 }
+        },
+        multiplayer: {
+          roomCode: 'EDEN-7',
+          opponents: [
+            { id: 'opp-miriam', name: 'Miriam K.', score: 0, levelNum: 1, online: true },
+            { id: 'opp-david', name: 'David L.', score: 0, levelNum: 1, online: true }
+          ],
+          messages: []
+        },
+        lesson: null
+      },
+
+      t(key) {
+        const langDict = I18N[this.state.lang] || I18N.ht;
+        return langDict[key] || I18N.ht[key] || key;
+      },
+
+      toggleLanguage() {
+        this.sound.click();
+        this.state.lang = this.state.lang === 'ht' ? 'fr' : 'ht';
+        this.saveState();
+        this.applyLanguageStrings();
+        this.renderHUD();
+        this.renderHeroMascot();
+        this.renderWorldMap();
+        this.renderLevelsCards();
+        this.renderSubjectsGrid();
+        this.renderCharactersGrid();
+        if (this.state.lesson) this.renderQuestion();
+      },
+
+      isLevelUnlocked(idx) {
+        if (idx <= 0) return true;
+        const prevLevel = MAP_LEVELS[idx - 1];
+        return Boolean(prevLevel && this.state.completedLevels.includes(prevLevel.id));
+      },
+
+      getCurrentLevelIndex() {
+        const firstIncompleteIdx = MAP_LEVELS.findIndex(lvl => !this.state.completedLevels.includes(lvl.id));
+        return firstIncompleteIdx === -1 ? MAP_LEVELS.length - 1 : firstIncompleteIdx;
+      },
+
+      init() {
+        this.loadState();
+        this.ensureMultiplayerDefaults();
+        this.applyLanguageStrings();
+        this.renderHUD();
+        this.renderHeroMascot();
+        this.renderWorldMap();
+        this.renderLevelsCards();
+        this.renderMultiplayerArena();
+        this.renderSubjectsGrid();
+        this.renderCharactersGrid();
+
+        // Prompt login flow if no player is logged in yet
+        if (!this.state.player || !this.state.player.name) {
+          this.openPlayerLoginModal(false);
+        }
+      },
+
+      ensureMultiplayerDefaults() {
+        if (!this.state.multiplayer) {
+          this.state.multiplayer = {
+            roomCode: 'EDEN-7',
+            opponents: [
+              { id: 'opp-miriam', name: 'Miriam K.', score: 0, levelNum: 1, online: true },
+              { id: 'opp-david', name: 'David L.', score: 0, levelNum: 1, online: true }
+            ],
+            messages: []
+          };
+        }
+        if (!Array.isArray(this.state.multiplayer.messages) || this.state.multiplayer.messages.length === 0) {
+          const pName = this.getPlayerName();
+          this.state.multiplayer.messages = [
+            { sender: 'Leyo', text: `Byenvini sou chanm ${this.state.multiplayer.roomCode}, ${pName} !`, isSystem: true },
+            { sender: 'Miriam K.', text: `Bonjou ${pName} ! Ki moun k ap fè plis pwen sou kat la ?`, isSystem: false }
+          ];
+        }
+      },
+
+      getPlayerName() {
+        if (this.state.player && this.state.player.name && this.state.player.name.trim()) {
+          return this.state.player.name.trim();
+        }
+        return this.state.lang === 'ht' ? 'Jwè' : 'Joueur';
+      },
+
+      getPlayerInitials(nameStr = '') {
+        const clean = (nameStr || this.getPlayerName()).trim();
+        if (!clean || clean === 'Jwè' || clean === 'Joueur') return 'SQ';
+        const parts = clean.split(/\s+/).filter(Boolean);
+        if (parts.length === 1) {
+          return parts[0].slice(0, 2).toUpperCase();
+        }
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      },
+
+      formatCharLine(lineOrFn) {
+        const playerName = this.getPlayerName();
+        return typeof lineOrFn === 'function' ? lineOrFn(playerName) : String(lineOrFn);
+      },
+
+      getFreshState() {
+        return {
+          lang: this.state?.lang || 'ht',
+          autoAdvance: this.state?.autoAdvance !== undefined ? this.state.autoAdvance : true,
+          player: this.state?.player || null,
+          xp: 0,
+          streak: 0,
+          hearts: 5,
+          completedLevels: [],
+          subjectProgress: {
+            histoire: { done: 0, total: 2 },
+            geographie: { done: 0, total: 4 },
+            maths: { done: 0, total: 3 },
+            sociales: { done: 0, total: 2 },
+            grammaire: { done: 0, total: 2 },
+            culture: { done: 0, total: 1 }
+          },
+          lesson: null
+        };
+      },
+
+      loadState() {
+        try {
+          const raw = localStorage.getItem(this.STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            this.state = { ...this.getFreshState(), ...parsed, lesson: null };
+          } else {
+            this.state = this.getFreshState();
+          }
+        } catch (e) {
+          this.state = this.getFreshState();
+        }
+      },
+
+      saveState() {
+        try {
+          const data = {
+            lang: this.state.lang,
+            autoAdvance: this.state.autoAdvance,
+            player: this.state.player,
+            xp: this.state.xp,
+            streak: this.state.streak,
+            hearts: this.state.hearts,
+            completedLevels: this.state.completedLevels,
+            subjectProgress: this.state.subjectProgress
+          };
+          localStorage.setItem(this.STORAGE_KEY, JSON.stringify(data));
+        } catch (e) { /* Ignore */ }
+      },
+
+      openPlayerLoginModal(allowClose = true) {
+        this.sound.click();
+        const modal = document.getElementById('player-login-modal');
+        const preview = document.getElementById('login-mascot-preview');
+        const closeBtn = document.getElementById('btn-close-login');
+        const switchBtn = document.getElementById('btn-switch-profile');
+        const nameInput = document.getElementById('input-player-name');
+        const emailInput = document.getElementById('input-player-email');
+        const lang = this.state.lang;
+
+        if (preview) preview.innerHTML = CHARACTERS.leo.svg('happy');
+        if (closeBtn) closeBtn.classList.toggle('hidden', !allowClose);
+        if (switchBtn) switchBtn.classList.toggle('hidden', !this.state.player);
+
+        document.getElementById('login-modal-badge').textContent = lang === 'ht' ? 'Koneksyon Jwè' : 'Connexion Joueur';
+        document.getElementById('login-modal-title').textContent = lang === 'ht' ? 'Konekte sou ScripturaQuest' : 'Connexion à ScripturaQuest';
+        document.getElementById('login-modal-sub').textContent = lang === 'ht'
+          ? 'Mete non w pou inisyal ou parèt anlè adwat epi pou pèsonaj yo pale dirèkteman avè w.'
+          : 'Entre ton nom pour afficher tes initiales en haut à droite et parler avec les personnages.';
+        document.getElementById('label-player-name').textContent = lang === 'ht' ? 'Non Jwè a *' : 'Nom du Joueur *';
+        document.getElementById('label-player-email').textContent = lang === 'ht' ? 'Imèl (opsyonèl)' : 'E-mail (optionnel)';
+        document.getElementById('btn-submit-login').textContent = lang === 'ht' ? 'Antre nan Jwèt la →' : 'Entrer dans le Jeu →';
+
+        if (nameInput) nameInput.value = this.state.player?.name || '';
+        if (emailInput) emailInput.value = this.state.player?.email || '';
+
+        modal.classList.remove('hidden');
+        setTimeout(() => nameInput?.focus(), 60);
+      },
+
+      closePlayerModal() {
+        document.getElementById('player-login-modal').classList.add('hidden');
+      },
+
+      openPlayerMenu() {
+        this.sound.click();
+        const player = this.state.player;
+        const lang = this.state.lang;
+        if (!player || !player.name) {
+          this.openPlayerLoginModal(false);
+          return;
+        }
+        this.openModal({
+          charId: 'leo',
+          heading: `${player.name} (${this.getPlayerInitials(player.name)})`,
+          message: lang === 'ht'
+            ? `Konekte kòm ${player.name}${player.email ? ' • ' + player.email : ''}. Pèsonaj yo rele w pa non w.`
+            : `Connecté en tant que ${player.name}${player.email ? ' • ' + player.email : ''}.`,
+          buttons: [
+            {
+              label: lang === 'ht' ? 'Chanje Jwè' : 'Changer Joueur',
+              primary: false,
+              onClick: () => {
+                this.closeModal();
+                this.openPlayerLoginModal(true);
+              }
+            },
+            {
+              label: this.t('okBtn'),
+              primary: true,
+              onClick: () => this.closeModal()
+            }
+          ]
+        });
+      },
+
+      switchToNewPlayer() {
+        this.sound.click();
+        const nameInput = document.getElementById('input-player-name');
+        const emailInput = document.getElementById('input-player-email');
+        if (nameInput) {
+          nameInput.value = '';
+          nameInput.focus();
+        }
+        if (emailInput) emailInput.value = '';
+      },
+
+      handlePlayerLoginSubmit(event) {
+        event.preventDefault();
+        const nameInput = document.getElementById('input-player-name');
+        const emailInput = document.getElementById('input-player-email');
+        const rawName = (nameInput?.value || '').trim();
+        if (!rawName) return;
+
+        const cleanEmail = (emailInput?.value || '').trim();
+        const previousName = this.state.player?.name?.trim() || '';
+        const isDifferentPlayer = previousName && previousName.toLowerCase() !== rawName.toLowerCase();
+
+        if (isDifferentPlayer) {
+          // Start clean from 0 for the newly logged-in player
+          const fresh = this.getFreshState();
+          this.state = {
+            ...fresh,
+            player: { name: rawName, email: cleanEmail }
+          };
+        } else {
+          this.state.player = { name: rawName, email: cleanEmail };
+        }
+
+        this.sound.right();
+        this.saveState();
+        this.closePlayerModal();
+        this.renderHUD();
+        this.renderHeroMascot();
+        this.renderWorldMap();
+        this.renderLevelsCards();
+        this.renderSubjectsGrid();
+        this.renderCharactersGrid();
+        if (this.state.lesson) this.renderQuestion();
+      },
+
+      toggleAutoAdvance() {
+        this.sound.click();
+        this.state.autoAdvance = !this.state.autoAdvance;
+        this.saveState();
+        this.applyLanguageStrings();
+      },
+
+      applyLanguageStrings() {
+        const langBtn = document.getElementById('btn-lang');
+        if (langBtn) langBtn.textContent = this.state.lang === 'ht' ? '🇭🇹 HT' : '🇫🇷 FR';
+
+        const tagline = document.getElementById('hud-tagline');
+        if (tagline) {
+          tagline.textContent = this.state.lang === 'ht'
+            ? 'Kat Biblik • Jenèz → Revelasyon'
+            : 'Carte Biblique • Genèse → Apocalypse';
+        }
+
+        const autoBtn = document.getElementById('btn-auto-toggle');
+        const autoLbl = document.getElementById('auto-toggle-label');
+        if (autoBtn && autoLbl) {
+          if (this.state.autoAdvance) {
+            autoBtn.className = 'text-[11px] font-black px-2.5 py-1 rounded-full border transition cursor-pointer bg-emerald-50 border-emerald-300 text-emerald-800';
+            autoLbl.textContent = this.state.lang === 'ht' ? 'Oto-avans: WI' : 'Auto-suivant: OUI';
+          } else {
+            autoBtn.className = 'text-[11px] font-black px-2.5 py-1 rounded-full border transition cursor-pointer bg-slate-100 border-slate-300 text-slate-600';
+            autoLbl.textContent = this.state.lang === 'ht' ? 'Oto-avans: NON' : 'Auto-suivant: NON';
+          }
+        }
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          el.textContent = this.t(el.getAttribute('data-i18n'));
+        });
+      },
+
+      toggleSound() {
+        this.sound.muted = !this.sound.muted;
+        const btn = document.getElementById('btn-sound');
+        btn.innerHTML = this.sound.muted
+          ? '<i class="fa-solid fa-volume-xmark text-rose-500 text-xs sm:text-sm"></i>'
+          : '<i class="fa-solid fa-volume-high text-xs sm:text-sm"></i>';
+        if (!this.sound.muted) this.sound.click();
+      },
+
+      renderHUD() {
+        document.getElementById('stat-streak').textContent = this.state.streak;
+        document.getElementById('stat-xp').textContent = this.state.xp;
+        document.getElementById('stat-hearts').textContent = this.state.hearts;
+
+        const initialsEl = document.getElementById('player-initials-text');
+        const badgeBtn = document.getElementById('btn-player-badge');
+        if (initialsEl) {
+          initialsEl.textContent = this.getPlayerInitials();
+        }
+        if (badgeBtn) {
+          const pName = this.getPlayerName();
+          badgeBtn.title = this.state.lang === 'ht' ? `Jwè : ${pName}` : `Joueur : ${pName}`;
+        }
+
+        const mini = document.getElementById('hud-mini-lion');
+        if (mini) mini.innerHTML = CHARACTERS.leo.svg('idle');
+      },
+
+      renderHeroMascot() {
+        const slot = document.getElementById('hero-lion-slot');
+        const speech = document.getElementById('hero-speech-text');
+        const badge = document.getElementById('hero-badge');
+        if (slot) slot.innerHTML = CHARACTERS.leo.svg('idle');
+
+        const currIdx = this.getCurrentLevelIndex();
+        const currLvl = MAP_LEVELS[currIdx];
+        const playerName = this.getPlayerName();
+
+        if (badge) {
+          badge.textContent = this.state.lang === 'ht'
+            ? `${playerName} • ${this.state.xp} XP • ${currLvl.region.ht}`
+            : `${playerName} • ${this.state.xp} XP • ${currLvl.region.fr}`;
+        }
+
+        if (speech) {
+          speech.textContent = this.state.lang === 'ht'
+            ? `« Bonjou ${playerName} ! Kote aktyèl nou sou kat la se ${currLvl.title.ht}. Lè w bay bon repons, n ap mete nivo a ajou epi avanse otomatikman ! »`
+            : `« Bonjour ${playerName} ! Étape active sur la carte : ${currLvl.title.fr}. Bonne réponse = mise à jour et passage auto ! »`;
+        }
+      },
+
+      pokeHeroMascot() {
+        this.sound.right();
+        const slot = document.getElementById('hero-lion-slot');
+        const box = document.getElementById('hero-speech-box');
+        const speech = document.getElementById('hero-speech-text');
+        slot.classList.add('char-happy');
+        slot.innerHTML = CHARACTERS.leo.svg('happy');
+        const facts = CHARACTERS.leo.facts[this.state.lang];
+        const chosen = facts[Math.floor(Math.random() * facts.length)];
+        speech.textContent = `« ${this.formatCharLine(chosen)} »`;
+        box.classList.remove('speech-pop');
+        void box.offsetWidth;
+        box.classList.add('speech-pop');
+        setTimeout(() => {
+          slot.classList.remove('char-happy');
+          slot.innerHTML = CHARACTERS.leo.svg('idle');
+        }, 1500);
+      },
+
+      switchTab(tab) {
+        this.sound.click();
+        const tabs = {
+          map: { btn: document.getElementById('nav-map'), sec: document.getElementById('section-map') },
+          multiplayer: { btn: document.getElementById('nav-multiplayer'), sec: document.getElementById('section-multiplayer') },
+          subjects: { btn: document.getElementById('nav-subjects'), sec: document.getElementById('section-subjects') },
+          characters: { btn: document.getElementById('nav-characters'), sec: document.getElementById('section-characters') }
+        };
+        const activeCls = 'flex-1 py-2 px-3 rounded-xl font-black text-xs sm:text-sm bg-white text-duo-greenDark shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer';
+        const idleCls = 'flex-1 py-2 px-3 rounded-xl font-black text-xs sm:text-sm text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5 cursor-pointer';
+
+        Object.entries(tabs).forEach(([k, obj]) => {
+          if (!obj.btn || !obj.sec) return;
+          if (k === tab) {
+            obj.btn.className = activeCls;
+            obj.sec.classList.remove('hidden');
+            if (k === 'multiplayer') this.renderMultiplayerArena();
+          } else {
+            obj.btn.className = idleCls;
+            obj.sec.classList.add('hidden');
+          }
+        });
+      },
+
+      /* ==================== ONLINE MULTIPLAYER ARENA ==================== */
+      renderMultiplayerArena() {
+        this.ensureMultiplayerDefaults();
+        const mp = this.state.multiplayer;
+        const pName = this.getPlayerName();
+        const pInit = this.getPlayerInitials();
+        const lang = this.state.lang;
+
+        const coachBox = document.getElementById('mp-coach-avatar');
+        if (coachBox) coachBox.innerHTML = CHARACTERS.jonas.svg('idle');
+
+        const sub = document.getElementById('mp-subtitle');
+        if (sub) {
+          sub.textContent = lang === 'ht'
+            ? `${pName}, envite lòt jwè ak kòd chanm nan epi konpare nòt an dirèk !`
+            : `${pName}, partage le code du salon et affronte d’autres joueurs en direct !`;
+        }
+
+        const roomBadge = document.getElementById('mp-active-room-code');
+        if (roomBadge) roomBadge.textContent = mp.roomCode;
+
+        const joinInput = document.getElementById('mp-join-input');
+        if (joinInput && document.activeElement !== joinInput) {
+          joinInput.value = mp.roomCode;
+        }
+
+        const playersList = document.getElementById('mp-players-list');
+        if (playersList) {
+          const currentUserEntry = {
+            id: 'me',
+            name: `${pName} (${lang === 'ht' ? 'Ou' : 'Toi'})`,
+            initials: pInit,
+            score: this.state.xp,
+            levelNum: this.getCurrentLevelIndex() + 1,
+            isMe: true
+          };
+
+          const allEntries = [
+            currentUserEntry,
+            ...mp.opponents.map(o => ({
+              ...o,
+              initials: this.getPlayerInitials(o.name),
+              isMe: false
+            }))
+          ].sort((a, b) => b.score - a.score);
+
+          playersList.innerHTML = allEntries.map((pl, idx) => `
+            <div class="flex items-center justify-between gap-3 p-3 rounded-2xl border-2 ${pl.isMe ? 'bg-sky-50 border-sky-300' : 'bg-slate-50 border-slate-200'}">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-6 text-center font-bubbly font-bold text-sm ${idx === 0 ? 'text-amber-500' : 'text-slate-400'}">#${idx + 1}</span>
+                <div class="w-10 h-10 rounded-full ${pl.isMe ? 'bg-duo-blue border-duo-blueDark' : 'bg-duo-purple border-duo-purpleDark'} border-2 text-white font-bubbly font-bold text-xs flex items-center justify-center shrink-0">
+                  ${pl.initials}
+                </div>
+                <div class="min-w-0">
+                  <p class="font-extrabold text-sm text-slate-800 truncate">${pl.name}</p>
+                  <p class="text-[11px] font-bold text-emerald-700">
+                    <span class="inline-block w-2 h-2 rounded-full bg-duo-green mr-1"></span>
+                    ${lang === 'ht' ? `Nivo ${pl.levelNum} sou Kat la` : `Niveau ${pl.levelNum} sur la Carte`}
+                  </p>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="font-bubbly font-bold text-base text-sky-700">${pl.score} XP</span>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        const chatFeed = document.getElementById('mp-chat-feed');
+        if (chatFeed) {
+          chatFeed.innerHTML = mp.messages.slice(-12).map(m => `
+            <div class="p-2 rounded-xl ${m.isSystem ? 'bg-amber-50 border border-amber-200 text-amber-900' : 'bg-white border border-slate-200 text-slate-700'}">
+              <span class="font-black text-[11px]">${m.sender}:</span>
+              <span class="font-bold ml-1">${m.text}</span>
+            </div>
+          `).join('');
+          chatFeed.scrollTop = chatFeed.scrollHeight;
+        }
+      },
+
+      createMultiplayerRoom() {
+        this.sound.click();
+        this.ensureMultiplayerDefaults();
+        const words = ['EDEN', 'SINA', 'ZION', 'PATM', 'ARAR', 'JIDA'];
+        const code = `${words[Math.floor(Math.random() * words.length)]}-${Math.floor(10 + Math.random() * 89)}`;
+        this.state.multiplayer.roomCode = code;
+        const pName = this.getPlayerName();
+        this.state.multiplayer.messages.push({
+          sender: 'Leyo',
+          text: `${pName} kreye chanm ${code} !`,
+          isSystem: true
+        });
+        this.saveState();
+        this.renderMultiplayerArena();
+      },
+
+      copyRoomCode() {
+        this.sound.click();
+        const code = this.state.multiplayer?.roomCode || 'EDEN-7';
+        const temp = document.createElement('input');
+        temp.value = code;
+        document.body.appendChild(temp);
+        temp.select();
+        try { document.execCommand('copy'); } catch (e) { /* Ignore */ }
+        document.body.removeChild(temp);
+
+        this.openModal({
+          charId: 'jonas',
+          heading: this.state.lang === 'ht' ? `Kòd Kopye : ${code}` : `Code Copié : ${code}`,
+          message: this.state.lang === 'ht'
+            ? `Pataje kòd ${code} la ak lòt jwè yo pou yo rantre nan chanm ou an, ${this.getPlayerName()} !`
+            : `Partage le code ${code} pour inviter d’autres joueurs, ${this.getPlayerName()} !`,
+          buttons: [{ label: this.t('okBtn'), primary: true, onClick: () => this.closeModal() }]
+        });
+      },
+
+      joinMultiplayerRoom() {
+        this.sound.click();
+        this.ensureMultiplayerDefaults();
+        const input = document.getElementById('mp-join-input');
+        const code = ((input?.value || '').trim().toUpperCase()) || 'EDEN-7';
+        this.state.multiplayer.roomCode = code;
+        const pName = this.getPlayerName();
+        this.state.multiplayer.messages.push({
+          sender: 'Leyo',
+          text: `${pName} antre nan chanm ${code}.`,
+          isSystem: true
+        });
+        this.saveState();
+        this.renderMultiplayerArena();
+      },
+
+      inviteBotOpponent() {
+        this.sound.right();
+        this.ensureMultiplayerDefaults();
+        const pool = [
+          { id: 'opp-sarah', name: 'Sarah M.', score: 0, levelNum: 1, online: true },
+          { id: 'opp-paul', name: 'Paul R.', score: 0, levelNum: 1, online: true },
+          { id: 'opp-esther', name: 'Esther T.', score: 0, levelNum: 1, online: true }
+        ];
+        const existingIds = new Set(this.state.multiplayer.opponents.map(o => o.id));
+        const candidate = pool.find(p => !existingIds.has(p.id)) || {
+          id: `opp-${Date.now()}`,
+          name: `Jwè #${this.state.multiplayer.opponents.length + 3}`,
+          score: 0,
+          levelNum: 1,
+          online: true
+        };
+        this.state.multiplayer.opponents.push(candidate);
+        this.state.multiplayer.messages.push({
+          sender: candidate.name,
+          text: `Bonjou ${this.getPlayerName()} ! Mwen pare pou match la !`,
+          isSystem: false
+        });
+        this.saveState();
+        this.renderMultiplayerArena();
+      },
+
+      sendMultiplayerChat(event) {
+        event.preventDefault();
+        this.ensureMultiplayerDefaults();
+        const input = document.getElementById('mp-chat-input');
+        const text = (input?.value || '').trim();
+        if (!text) return;
+        this.sound.click();
+        this.state.multiplayer.messages.push({
+          sender: this.getPlayerName(),
+          text,
+          isSystem: false
+        });
+        if (input) input.value = '';
+        this.saveState();
+        this.renderMultiplayerArena();
+      },
+
+      startMultiplayerMatch() {
+        if (this.state.hearts <= 0) {
+          this.openRefillHeartsModal();
+          return;
+        }
+        this.ensureMultiplayerDefaults();
+        const nextIdx = this.getCurrentLevelIndex();
+        const lvl = MAP_LEVELS[nextIdx];
+        this.startLevel(lvl.id);
+        if (this.state.lesson) {
+          this.state.lesson.isMultiplayer = true;
+          this.renderLessonMultiplayerStrip();
+        }
+      },
+
+      renderLessonMultiplayerStrip() {
+        const strip = document.getElementById('lesson-mp-scoreboard');
+        if (!strip) return;
+        if (!this.state.lesson || !this.state.lesson.isMultiplayer) {
+          strip.classList.add('hidden');
+          return;
+        }
+        this.ensureMultiplayerDefaults();
+        strip.classList.remove('hidden');
+
+        const pName = this.getPlayerName();
+        const pInit = this.getPlayerInitials();
+        const opp = this.state.multiplayer.opponents[0] || { name: 'Miriam K.', score: 0 };
+
+        strip.innerHTML = `
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="w-7 h-7 rounded-full bg-duo-blue text-white font-bubbly font-bold text-[11px] flex items-center justify-center">${pInit}</span>
+            <span class="text-xs font-black text-slate-800">${pName}: <span class="text-sky-700">${this.state.xp} XP</span></span>
+          </div>
+          <span class="text-[11px] font-black uppercase px-2 py-0.5 rounded-full bg-white border border-sky-200 text-sky-800 shrink-0">
+            ${this.state.multiplayer.roomCode}
+          </span>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs font-black text-slate-700">${opp.name}: <span class="text-purple-700">${opp.score} XP</span></span>
+            <span class="w-7 h-7 rounded-full bg-duo-purple text-white font-bubbly font-bold text-[11px] flex items-center justify-center">${this.getPlayerInitials(opp.name)}</span>
+          </div>
+        `;
+      },
+
+      handleMapPinClick(idx) {
+        const lvl = MAP_LEVELS[idx];
+        if (!this.isLevelUnlocked(idx)) {
+          this.showLockedModal();
+          return;
+        }
+        this.startLevel(lvl.id);
+      },
+
+      /**
+       * RENDER INDIVIDUAL MINI-MAP LEVEL CARDS
+       */
+      renderLevelsCards() {
+        const list = document.getElementById('levels-map-list');
+        if (!list) return;
+        list.innerHTML = '';
+
+        const lang = this.state.lang;
+        const currIdx = this.getCurrentLevelIndex();
+
+        MAP_LEVELS.forEach((lvl, idx) => {
+          const done = this.state.completedLevels.includes(lvl.id);
+          const unlocked = this.isLevelUnlocked(idx);
+          const isCurrent = idx === currIdx && !done;
+          const guide = CHARACTERS[lvl.guideId] || CHARACTERS.leo;
+
+          const card = document.createElement('div');
+          card.className = `rounded-3xl border-2 p-4 transition shadow-2xs flex flex-col sm:flex-row items-center gap-4 ${
+            isCurrent
+              ? 'bg-white border-duo-green ring-2 ring-duo-green/25'
+              : (done
+                ? 'bg-white border-emerald-200'
+                : 'bg-slate-50/90 border-slate-200 opacity-85')
+          }`;
+
+          // Mini-Map Preview Box per Level
+          const miniMapSvg = `
+            <svg viewBox="0 0 110 68" class="w-full h-full rounded-xl bg-sky-100 border border-emerald-200">
+              <path d="M0 16 Q55 6 110 18 L110 68 L0 68 Z" fill="#FDE68A" opacity="0.75"/>
+              <path d="M15 68 Q60 32 105 40 L110 68 Z" fill="#A7F3D0" opacity="0.8"/>
+              <path d="M15 52 Q55 24 95 34" fill="none" stroke="${unlocked ? '#0284C7' : '#94A3B8'}" stroke-width="2.5" stroke-dasharray="3 2"/>
+              <circle cx="95" cy="34" r="6" fill="${done ? '#58CC02' : (unlocked ? lvl.colorHex : '#94A3B8')}" stroke="#FFFFFF" stroke-width="1.5"/>
+            </svg>
+          `;
+
+          const statusTag = done
+            ? `<span class="text-[11px] font-black uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800"><i class="fa-solid fa-check mr-1"></i>${lang === 'ht' ? 'Fini' : 'Terminé'}</span>`
+            : (isCurrent
+              ? `<span class="text-[11px] font-black uppercase px-2.5 py-0.5 rounded-full bg-duo-green text-white"><i class="fa-solid fa-location-dot mr-1"></i>${lang === 'ht' ? 'Kote W Ye' : 'Position Actuelle'}</span>`
+              : (unlocked
+                ? `<span class="text-[11px] font-black uppercase px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800">${lang === 'ht' ? 'Ouvè' : 'Disponible'}</span>`
+                : `<span class="text-[11px] font-black uppercase px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-600"><i class="fa-solid fa-lock mr-1"></i>${lang === 'ht' ? 'Bloke' : 'Verrouillé'}</span>`));
+
+          const actionBtnHtml = unlocked
+            ? `<button type="button" onclick="app.startLevel('${lvl.id}')" class="w-full sm:w-auto py-2.5 px-5 rounded-2xl ${done ? 'bg-duo-gold border-duo-goldDark text-amber-950' : 'bg-duo-green border-duo-greenDark text-white'} font-black text-xs sm:text-sm uppercase btn-duo cursor-pointer shrink-0">
+                ${done ? (lang === 'ht' ? 'Rejwe' : 'Rejouer') : (lang === 'ht' ? 'Antre sou Kat la' : 'Explorer')}
+              </button>`
+            : `<button type="button" onclick="app.showLockedModal()" class="w-full sm:w-auto py-2.5 px-4 rounded-2xl bg-slate-200 border-b-4 border-slate-300 text-slate-500 font-black text-xs uppercase btn-duo cursor-pointer shrink-0">
+                <i class="fa-solid fa-lock mr-1"></i> ${lang === 'ht' ? 'Fèmen' : 'Bloqué'}
+              </button>`;
+
+          card.innerHTML = `
+            <div class="w-28 h-18 shrink-0 relative">
+              ${miniMapSvg}
+              <span class="absolute top-1 left-1 bg-slate-900/75 text-white text-[10px] font-black px-1.5 py-0.5 rounded-md">#${lvl.number}</span>
+            </div>
+
+            <div class="flex-1 min-w-0 text-center sm:text-left">
+              <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
+                ${statusTag}
+                <span class="text-[11px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                  <i class="fa-solid fa-map-pin mr-1"></i>${lvl.region[lang]}
+                </span>
+              </div>
+              <h3 class="font-bubbly font-bold text-base sm:text-lg text-slate-800 mt-1">${lvl.title[lang]}</h3>
+              <p class="text-xs font-bold text-slate-500">${lvl.subtitle[lang]} • ${lvl.terrain[lang]} • ${lvl.questions.length} ${lang === 'ht' ? 'kesyon' : 'questions'}</p>
+            </div>
+
+            <div class="flex items-center gap-3 shrink-0">
+              <button type="button" onclick="app.showCharacterSecret('${guide.id}')" class="w-11 h-11 rounded-2xl ${guide.cardBg} border p-1 cursor-pointer hover:scale-105 transition" title="${guide.name[lang]}">
+                ${guide.svg('idle')}
+              </button>
+              ${actionBtnHtml}
+            </div>
+          `;
+
+          list.appendChild(card);
+        });
+      },
+
+      renderSubjectsGrid() {
+        const grid = document.getElementById('subjects-cards-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        const lang = this.state.lang;
+
+        Object.entries(SUBJECTS).forEach(([key, subj]) => {
+          const prog = this.state.subjectProgress[key] || { done: 0, total: 2 };
+          const pct = Math.min(100, Math.round((prog.done / Math.max(1, prog.total)) * 100));
+          const char = CHARACTERS[subj.charId];
+
+          const card = document.createElement('div');
+          card.className = 'border-2 border-slate-200 rounded-3xl p-4 bg-slate-50/70 flex flex-col gap-3';
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 text-xs font-black uppercase px-3 py-1 rounded-full ${subj.badge}">
+                <i class="fa-solid ${subj.icon}"></i> ${subj.name[lang]}
+              </span>
+              <div class="w-10 h-10 rounded-xl ${char.cardBg} border p-0.5">${char.svg('idle')}</div>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-600">${subj.desc[lang]}</p>
+            <div class="mt-auto space-y-1">
+              <div class="flex justify-between text-xs font-black text-slate-500">
+                <span>${prog.done} / ${prog.total}</span>
+                <span>${pct}%</span>
+              </div>
+              <div class="h-3 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full ${subj.bar} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      },
+
+      renderCharactersGrid() {
+        const grid = document.getElementById('characters-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        const lang = this.state.lang;
+
+        Object.values(CHARACTERS).forEach(char => {
+          const card = document.createElement('div');
+          card.className = 'border-2 border-slate-200 rounded-3xl p-4 bg-slate-50/70 flex flex-col items-center text-center gap-3';
+          card.innerHTML = `
+            <div id="c-av-${char.id}" class="w-22 h-22 rounded-3xl ${char.cardBg} border-2 p-2 char-idle cursor-pointer">${char.svg('idle')}</div>
+            <div>
+              <h3 class="font-bubbly font-bold text-lg text-slate-800">${char.name[lang]}</h3>
+              <span class="inline-block text-[11px] font-black px-2.5 py-0.5 rounded-full ${char.pillBg} mt-1">${char.specialty[lang]}</span>
+              <p id="c-q-${char.id}" class="text-xs font-bold text-slate-600 mt-2 italic">${char.quotes.idle[lang][0]}</p>
+            </div>
+            <button type="button" class="mt-auto w-full py-2 px-3 rounded-2xl border-2 border-slate-200 border-b-4 bg-white text-xs font-black uppercase text-slate-700 btn-duo cursor-pointer">
+              <i class="fa-solid fa-sparkles mr-1 text-duo-gold"></i> ${lang === 'ht' ? 'Fè l sote' : 'Animer'}
+            </button>
+          `;
+
+          const trigger = () => {
+            this.sound.right();
+            const av = card.querySelector(`#c-av-${char.id}`);
+            const qt = card.querySelector(`#c-q-${char.id}`);
+            av.classList.remove('char-idle');
+            av.classList.add('char-happy');
+            av.innerHTML = char.svg('happy');
+            qt.textContent = `« ${this.formatCharLine(char.facts[lang][0])} »`;
+            setTimeout(() => {
+              av.classList.remove('char-happy');
+              av.classList.add('char-idle');
+              av.innerHTML = char.svg('idle');
+            }, 1500);
+          };
+
+          card.querySelector(`#c-av-${char.id}`).onclick = trigger;
+          card.querySelector('button').onclick = trigger;
+          grid.appendChild(card);
+        });
+      },
+
+      showCharacterSecret(charId) {
+        const char = CHARACTERS[charId] || CHARACTERS.leo;
+        this.sound.right();
+        this.openModal({
+          charId: char.id,
+          heading: char.name[this.state.lang],
+          message: char.facts[this.state.lang][0],
+          buttons: [{ label: this.t('okBtn'), primary: true, onClick: () => this.closeModal() }]
+        });
+      },
+
+      showLockedModal() {
+        this.sound.wrong();
+        this.openModal({
+          iconClass: 'bg-slate-100 text-slate-600',
+          icon: 'fa-lock',
+          heading: this.t('lockedTitle'),
+          message: this.t('lockedBody'),
+          buttons: [{ label: this.t('okBtn'), primary: true, onClick: () => this.closeModal() }]
+        });
+      },
+
+      openRefillHeartsModal() {
+        this.sound.click();
+        this.openModal({
+          charId: 'lea',
+          heading: this.state.lang === 'ht' ? `Ou gen ${this.state.hearts} / 5 kè` : `Tu as ${this.state.hearts} / 5 cœurs`,
+          message: this.t('noHeartsBody'),
+          buttons: [
+            { label: this.t('cancelBtn'), primary: false, onClick: () => this.closeModal() },
+            {
+              label: this.t('freeRefillBtn'),
+              primary: true,
+              onClick: () => {
+                this.state.hearts = 5;
+                this.saveState();
+                this.renderHUD();
+                this.sound.right();
+                this.closeModal();
+              }
+            }
+          ]
+        });
+      },
+
+      confirmResetZero() {
+        this.sound.click();
+        this.openModal({
+          iconClass: 'bg-rose-100 text-duo-red',
+          icon: 'fa-rotate-left',
+          heading: this.t('resetTitle'),
+          message: this.t('resetBody'),
+          buttons: [
+            { label: this.t('cancelBtn'), primary: false, onClick: () => this.closeModal() },
+            {
+              label: this.t('confirmResetBtn'),
+              danger: true,
+              onClick: () => {
+                clearTimeout(this.autoAdvanceTimer);
+                localStorage.removeItem(this.STORAGE_KEY);
+                this.state = this.getFreshState();
+                this.saveState();
+                this.renderHUD();
+                this.renderHeroMascot();
+                this.renderWorldMap();
+                this.renderLevelsCards();
+                this.renderSubjectsGrid();
+                this.sound.click();
+                this.closeModal();
+              }
+            }
+          ]
+        });
+      },
+
+      openModal({ charId, iconClass, icon, heading, message, buttons }) {
+        const modal = document.getElementById('app-modal');
+        const avSlot = document.getElementById('modal-avatar-slot');
+        const icSlot = document.getElementById('modal-icon-slot');
+
+        if (charId && CHARACTERS[charId]) {
+          const char = CHARACTERS[charId];
+          icSlot.classList.add('hidden');
+          avSlot.className = `w-24 h-24 mx-auto rounded-3xl ${char.cardBg} border-2 p-2 char-happy`;
+          avSlot.innerHTML = char.svg('happy');
+        } else {
+          avSlot.classList.add('hidden');
+          icSlot.className = `w-14 h-14 mx-auto rounded-2xl flex items-center justify-center text-2xl ${iconClass}`;
+          icSlot.innerHTML = `<i class="fa-solid ${icon}"></i>`;
+        }
+
+        document.getElementById('modal-heading').textContent = heading;
+        document.getElementById('modal-message').textContent = message;
+        const btnWrap = document.getElementById('modal-buttons');
+        btnWrap.innerHTML = '';
+
+        buttons.forEach(b => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = b.label;
+          btn.className = b.danger
+            ? 'flex-1 py-3 px-4 rounded-2xl bg-duo-red border-duo-redDark text-white font-black text-xs sm:text-sm uppercase btn-duo cursor-pointer'
+            : (b.primary
+              ? 'flex-1 py-3 px-4 rounded-2xl bg-duo-green border-duo-greenDark text-white font-black text-xs sm:text-sm uppercase btn-duo cursor-pointer'
+              : 'flex-1 py-3 px-4 rounded-2xl bg-slate-100 border-slate-300 text-slate-700 font-black text-xs sm:text-sm uppercase btn-duo cursor-pointer');
+          btn.onclick = b.onClick;
+          btnWrap.appendChild(btn);
+        });
+
+        modal.classList.remove('hidden');
+      },
+
+      closeModal() {
+        document.getElementById('app-modal').classList.add('hidden');
+      },
+
+      /* ==================== LESSON & AUTO-UPDATE ENGINE ==================== */
+      startLevel(levelId) {
+        if (this.state.hearts <= 0) {
+          this.openRefillHeartsModal();
+          return;
+        }
+        const lvlIdx = MAP_LEVELS.findIndex(l => l.id === levelId);
+        if (lvlIdx === -1 || !this.isLevelUnlocked(lvlIdx)) return;
+
+        clearTimeout(this.autoAdvanceTimer);
+        this.sound.click();
+
+        this.state.lesson = {
+          level: MAP_LEVELS[lvlIdx],
+          levelIndex: lvlIdx,
+          qIdx: 0,
+          correctCount: 0,
+          answered: false,
+          selection: null,
+          coach: CHARACTERS.leo
+        };
+
+        document.getElementById('view-home').classList.add('hidden');
+        document.getElementById('view-complete').classList.add('hidden');
+        document.getElementById('top-hud').classList.add('hidden');
+        document.getElementById('view-lesson').classList.remove('hidden');
+        document.getElementById('lesson-bottom-bar').classList.remove('hidden');
+
+        this.renderQuestion();
+      },
+
+      startNextUnlockedLevel() {
+        const nextIdx = this.getCurrentLevelIndex();
+        this.startLevel(MAP_LEVELS[nextIdx].id);
+      },
+
+      confirmQuitLesson() {
+        clearTimeout(this.autoAdvanceTimer);
+        this.sound.click();
+        this.openModal({
+          charId: 'leo',
+          heading: this.t('quitTitle'),
+          message: this.t('quitBody'),
+          buttons: [
+            { label: this.t('stayBtn'), primary: true, onClick: () => this.closeModal() },
+            {
+              label: this.t('leaveBtn'),
+              danger: true,
+              onClick: () => {
+                this.closeModal();
+                this.goHome();
+              }
+            }
+          ]
+        });
+      },
+
+      goHome() {
+        clearTimeout(this.autoAdvanceTimer);
+        this.state.lesson = null;
+        document.getElementById('view-lesson').classList.add('hidden');
+        document.getElementById('lesson-bottom-bar').classList.add('hidden');
+        document.getElementById('view-complete').classList.add('hidden');
+        document.getElementById('top-hud').classList.remove('hidden');
+        document.getElementById('view-home').classList.remove('hidden');
+
+        this.renderHUD();
+        this.renderHeroMascot();
+        this.renderWorldMap();
+        this.renderLevelsCards();
+        this.renderSubjectsGrid();
+      },
+
+      renderMiniMapStrip() {
+        const strip = document.getElementById('lesson-minimap-strip');
+        if (!strip || !this.state.lesson) return;
+        const { level, qIdx } = this.state.lesson;
+        const lang = this.state.lang;
+
+        const dots = level.questions.map((_, i) => {
+          const cls = i < qIdx
+            ? 'bg-duo-green text-white'
+            : (i === qIdx ? 'bg-duo-blue text-white ring-2 ring-sky-200' : 'bg-slate-200 text-slate-500');
+          return `<span class="w-6 h-6 rounded-full ${cls} text-[11px] font-black flex items-center justify-center">${i + 1}</span>`;
+        }).join('<span class="w-3 h-0.5 bg-slate-200"></span>');
+
+        strip.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-xs font-black text-emerald-700 truncate">
+              <i class="fa-solid fa-location-dot mr-1"></i>${level.region[lang]}
+            </span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">${dots}</div>
+        `;
+      },
+
+      renderQuestion() {
+        const lesson = this.state.lesson;
+        const q = lesson.level.questions[lesson.qIdx];
+        const lang = this.state.lang;
+        lesson.answered = false;
+        lesson.selection = null;
+
+        this.renderMiniMapStrip();
+        this.renderLessonMultiplayerStrip();
+
+        const pct = Math.round(((lesson.qIdx + 0.25) / lesson.level.questions.length) * 100);
+        document.getElementById('lesson-progress-fill').style.width = `${Math.min(100, pct)}%`;
+        document.getElementById('lesson-hearts-count').textContent = this.state.hearts;
+
+        const subj = SUBJECTS[q.subject];
+        const subjBadge = document.getElementById('q-badge-subject');
+        subjBadge.className = `inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full ${subj.badge}`;
+        subjBadge.innerHTML = `<i class="fa-solid ${subj.icon}"></i> ${subj.name[lang]}`;
+        document.getElementById('q-badge-verse').innerHTML = `<i class="fa-solid fa-book-bible"></i> ${q.verse}`;
+
+        const coach = CHARACTERS[subj.charId] || CHARACTERS.leo;
+        lesson.coach = coach;
+        const avBox = document.getElementById('coach-avatar-box');
+        avBox.className = `w-18 h-18 sm:w-20 sm:h-20 shrink-0 rounded-2xl ${coach.cardBg} border-2 p-1.5 flex items-center justify-center overflow-visible char-idle`;
+        avBox.innerHTML = coach.svg('idle');
+        document.getElementById('coach-name').textContent = coach.name[lang];
+        document.getElementById('coach-role').textContent = `• ${coach.role[lang]}`;
+        document.getElementById('coach-speech-bubble').textContent = this.formatCharLine(coach.quotes.idle[lang][0]);
+
+        document.getElementById('q-title').textContent = q.prompt[lang];
+        document.getElementById('q-helper').textContent = q.helper[lang];
+
+        const bar = document.getElementById('lesson-bottom-bar');
+        bar.className = 'fixed bottom-0 inset-x-0 z-40 bg-white border-t-2 border-slate-200 transition-colors duration-200';
+        document.getElementById('feedback-box').classList.add('hidden');
+
+        const actionBtn = document.getElementById('btn-lesson-action');
+        actionBtn.disabled = true;
+        actionBtn.className = 'w-full py-3.5 px-7 rounded-2xl bg-duo-green border-duo-greenDark text-white font-black text-sm sm:text-base uppercase tracking-wider btn-duo cursor-pointer';
+        actionBtn.textContent = this.t('verifyBtn');
+
+        const stage = document.getElementById('exercise-container');
+        stage.innerHTML = '';
+
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-1 gap-3';
+
+        q.options.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'qcm-btn w-full text-left p-4 rounded-2xl bg-white border-2 border-slate-200 border-b-4 hover:bg-slate-50 font-extrabold text-sm sm:text-base text-slate-700 flex items-center gap-3 btn-duo cursor-pointer';
+          btn.innerHTML = `
+            <span class="w-8 h-8 rounded-xl border-2 border-slate-200 flex items-center justify-center text-xs font-black text-slate-500 shrink-0">${i + 1}</span>
+            <span class="flex-1">${opt.text[lang]}</span>
+          `;
+
+          btn.onclick = () => {
+            if (lesson.answered) return;
+            this.sound.click();
+            lesson.selection = opt.id;
+            grid.querySelectorAll('.qcm-btn').forEach(b => {
+              b.classList.remove('border-duo-blue', 'bg-sky-50', 'text-sky-900');
+              b.classList.add('border-slate-200', 'bg-white', 'text-slate-700');
+            });
+            btn.classList.remove('border-slate-200', 'bg-white', 'text-slate-700');
+            btn.classList.add('border-duo-blue', 'bg-sky-50', 'text-sky-900');
+            actionBtn.disabled = false;
+
+            // If Auto-Advance is ON and user picks the right answer, immediately evaluate & advance!
+            if (this.state.autoAdvance && opt.id === q.answer) {
+              this.checkAnswer(true, btn);
+            }
+          };
+
+          grid.appendChild(btn);
+        });
+
+        stage.appendChild(grid);
+      },
+
+      handleLessonAction() {
+        const lesson = this.state.lesson;
+        if (!lesson) return;
+
+        if (!lesson.answered) {
+          const q = lesson.level.questions[lesson.qIdx];
+          this.checkAnswer(lesson.selection === q.answer);
+        } else {
+          this.advanceQuestionOrLevel();
+        }
+      },
+
+      checkAnswer(isRight, selectedBtn = null) {
+        const lesson = this.state.lesson;
+        if (!lesson || lesson.answered) return;
+        lesson.answered = true;
+
+        const q = lesson.level.questions[lesson.qIdx];
+        const lang = this.state.lang;
+        const coach = lesson.coach || CHARACTERS.leo;
+        const avBox = document.getElementById('coach-avatar-box');
+        const bubble = document.getElementById('coach-speech-bubble');
+        const bar = document.getElementById('lesson-bottom-bar');
+        const fbBox = document.getElementById('feedback-box');
+        const fbBadge = document.getElementById('feedback-badge');
+        const fbIcon = document.getElementById('feedback-badge-icon');
+        const fbHead = document.getElementById('feedback-heading');
+        const fbDet = document.getElementById('feedback-detail');
+        const actionBtn = document.getElementById('btn-lesson-action');
+
+        fbBox.classList.remove('hidden');
+        actionBtn.disabled = false;
+
+        if (isRight) {
+          this.sound.right();
+          lesson.correctCount += 1;
+          this.state.xp += 20;
+          if (this.state.subjectProgress[q.subject]) {
+            this.state.subjectProgress[q.subject].done += 1;
+          }
+          if (lesson.isMultiplayer && this.state.multiplayer?.opponents?.length) {
+            // Opponent also scores intermittently during live multiplayer match
+            const opp = this.state.multiplayer.opponents[0];
+            if (Math.random() > 0.35) opp.score += 20;
+            this.renderLessonMultiplayerStrip();
+          }
+          this.saveState();
+
+          if (selectedBtn) {
+            selectedBtn.className = 'w-full text-left p-4 rounded-2xl bg-emerald-50 border-2 border-duo-green text-emerald-950 font-black text-sm sm:text-base flex items-center gap-3';
+          }
+
+          // Update progress bar immediately on right answer
+          const updatedPct = Math.round(((lesson.qIdx + 1) / lesson.level.questions.length) * 100);
+          document.getElementById('lesson-progress-fill').style.width = `${updatedPct}%`;
+
+          avBox.className = `w-18 h-18 sm:w-20 sm:h-20 shrink-0 rounded-2xl ${coach.cardBg} border-2 p-1.5 flex items-center justify-center overflow-visible char-happy`;
+          avBox.innerHTML = coach.svg('happy');
+          bubble.textContent = this.formatCharLine(coach.quotes.happy[lang][0]);
+
+          bar.className = 'fixed bottom-0 inset-x-0 z-40 bg-emerald-100 border-t-2 border-emerald-300 transition-colors duration-200';
+          fbBadge.className = 'w-10 h-10 rounded-full flex items-center justify-center shrink-0 mt-0.5 bg-duo-green text-white';
+          fbIcon.className = 'fa-solid fa-check text-lg';
+          fbHead.className = 'font-bubbly font-bold text-base sm:text-lg text-emerald-900';
+          fbHead.textContent = this.state.autoAdvance ? this.t('rightAutoMsg') : this.t('rightManualMsg');
+          fbDet.className = 'text-xs sm:text-sm font-bold text-emerald-900 mt-0.5 leading-relaxed';
+          fbDet.innerHTML = `<strong>[${q.verse}]</strong> ${q.explanation[lang]}`;
+
+          actionBtn.className = 'w-full py-3.5 px-7 rounded-2xl bg-duo-green border-duo-greenDark text-white font-black text-sm sm:text-base uppercase tracking-wider btn-duo cursor-pointer';
+          actionBtn.textContent = this.t('continueBtn');
+
+          // Automatically advance to next question or next map level
+          if (this.state.autoAdvance) {
+            clearTimeout(this.autoAdvanceTimer);
+            this.autoAdvanceTimer = setTimeout(() => {
+              this.advanceQuestionOrLevel();
+            }, 1100);
+          }
+        } else {
+          this.sound.wrong();
+          this.state.hearts = Math.max(0, this.state.hearts - 1);
+          this.saveState();
+          document.getElementById('lesson-hearts-count').textContent = this.state.hearts;
+
+          const stage = document.getElementById('exercise-container');
+          stage.classList.add('animate-shake');
+          setTimeout(() => stage.classList.remove('animate-shake'), 360);
+
+          avBox.className = `w-18 h-18 sm:w-20 sm:h-20 shrink-0 rounded-2xl ${coach.cardBg} border-2 p-1.5 flex items-center justify-center overflow-visible char-sad`;
+          avBox.innerHTML = coach.svg('sad');
+          bubble.textContent = this.formatCharLine(coach.quotes.sad[lang][0]);
+
+          bar.className = 'fixed bottom-0 inset-x-0 z-40 bg-rose-100 border-t-2 border-rose-300 transition-colors duration-200';
+          fbBadge.className = 'w-10 h-10 rounded-full flex items-center justify-center shrink-0 mt-0.5 bg-duo-red text-white';
+          fbIcon.className = 'fa-solid fa-xmark text-lg';
+          fbHead.className = 'font-bubbly font-bold text-base sm:text-lg text-rose-900';
+          fbHead.textContent = this.t('wrongMsg');
+          fbDet.className = 'text-xs sm:text-sm font-bold text-rose-900 mt-0.5 leading-relaxed';
+          fbDet.innerHTML = `<strong>[${q.verse}]</strong> ${q.explanation[lang]}`;
+
+          actionBtn.className = 'w-full py-3.5 px-7 rounded-2xl bg-duo-red border-duo-redDark text-white font-black text-sm sm:text-base uppercase tracking-wider btn-duo cursor-pointer';
+          actionBtn.textContent = this.state.hearts === 0 ? this.t('refillBtn') : this.t('continueBtn');
+        }
+      },
+
+      advanceQuestionOrLevel() {
+        const lesson = this.state.lesson;
+        if (!lesson) return;
+
+        if (this.state.hearts <= 0) {
+          this.openRefillHeartsModal();
+          return;
+        }
+
+        lesson.qIdx += 1;
+        if (lesson.qIdx < lesson.level.questions.length) {
+          this.renderQuestion();
+        } else {
+          this.completeCurrentLevel();
+        }
+      },
+
+      completeCurrentLevel() {
+        const lesson = this.state.lesson;
+        const lvl = lesson.level;
+        const lang = this.state.lang;
+
+        this.sound.fanfare();
+        if (!this.state.completedLevels.includes(lvl.id)) {
+          this.state.completedLevels.push(lvl.id);
+        }
+        this.state.streak += 1;
+        const bonus = 30;
+        this.state.xp += bonus;
+        this.saveState();
+
+        document.getElementById('view-lesson').classList.add('hidden');
+        document.getElementById('lesson-bottom-bar').classList.add('hidden');
+        document.getElementById('top-hud').classList.remove('hidden');
+        document.getElementById('view-complete').classList.remove('hidden');
+        this.renderHUD();
+
+        const guide = CHARACTERS[lvl.guideId] || CHARACTERS.leo;
+        document.getElementById('win-char-1').innerHTML = CHARACTERS.lea.svg('happy');
+        document.getElementById('win-char-2').innerHTML = CHARACTERS.leo.svg('happy');
+        document.getElementById('win-char-3').innerHTML = guide.svg('happy');
+
+        const acc = Math.round((lesson.correctCount / lvl.questions.length) * 100);
+        document.getElementById('win-level-subtitle').textContent = `${lvl.title[lang]} • ${lvl.region[lang]}`;
+        document.getElementById('win-xp').textContent = `+${lesson.correctCount * 20 + bonus}`;
+        document.getElementById('win-accuracy').textContent = `${acc}%`;
+
+        const nextIdx = this.getCurrentLevelIndex();
+        const nextLvl = MAP_LEVELS[nextIdx];
+        document.getElementById('win-map-step').textContent = `#${nextLvl.number}`;
+
+        document.getElementById('win-takeaways').innerHTML = lvl.takeaways[lang].map(t => `<li>${t}</li>`).join('');
+        this.launchConfetti();
+      },
+
+      launchConfetti() {
+        const layer = document.getElementById('confetti-layer');
+        if (!layer) return;
+        layer.innerHTML = '';
+        const colors = ['#58CC02', '#1CB0F6', '#FFC800', '#FF4B4B', '#CE82FF'];
+        for (let i = 0; i < 28; i++) {
+          const bit = document.createElement('div');
+          bit.className = 'confetti-bit';
+          bit.style.left = `${Math.random() * 100}%`;
+          bit.style.backgroundColor = colors[i % colors.length];
+          bit.style.animationDelay = `${Math.random() * 0.4}s`;
+          layer.appendChild(bit);
+        }
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      app.init();
+    });
+  </script>
+</body>
+</html>
